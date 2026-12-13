@@ -122,13 +122,13 @@ const PublicHallTicket = ({ onStepChange }) => {
     const courseTitle = student.enrolledCourses?.[0]?.course?.title || exam?.course?.title || "N/A";
 
     return (
-      <div>
-        <div className="hall-ticket-container bg-white text-black" style={{ border: '2px solid #000', padding: '0' }}>
+      <div className="bg-white p-[6mm] shadow-xl max-w-[210mm] mx-auto">
+        <div className="hall-ticket-container bg-white text-black flex flex-col min-h-[280mm]" style={{ border: '2px solid #000', padding: '0' }}>
           {/* Header */}
         {activeTemplate === 'bglrgm' ? (
           <div className="flex items-center border-b-2 border-black px-3 py-2.5 mb-0">
             <div className="w-20 shrink-0 flex items-center justify-center">
-              <img src={bglrgmLogo} alt="BGLRGM Logo" className="w-20 h-auto object-contain" />
+              <img src={bglrgmLogo} alt="BGLRGM Logo" className="w-20 h-auto object-contain translate-x-2" />
             </div>
             <div className="flex-1 text-center overflow-hidden px-1">
               <h1 className="text-[#1e3a8a] text-[19px] sm:text-[20px] font-black m-0 leading-snug uppercase whitespace-nowrap tracking-tight" style={{ fontFamily: 'Times New Roman, serif' }}>
@@ -328,7 +328,7 @@ const PublicHallTicket = ({ onStepChange }) => {
             </div>
 
             <div className="bg-white border border-slate-200 rounded-lg shadow-sm mb-8 overflow-x-auto">
-              <div className="p-8 flex justify-center bg-slate-200 min-h-screen">
+              <div className="p-8 flex justify-center items-start bg-slate-200">
                 <div ref={printRef} className="bg-white shadow-xl max-w-[210mm] w-full">
                   {renderTicket()}
                 </div>

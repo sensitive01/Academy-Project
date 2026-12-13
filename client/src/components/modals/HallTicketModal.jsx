@@ -78,13 +78,13 @@ const HallTicketModal = ({ students, exam, template = 'rg_modern', onClose }) =>
 
     return (
       <div key={student._id || index} style={{ pageBreakAfter: index === students.length - 1 ? 'auto' : 'always' }}>
-        <div className="hall-ticket-container bg-white text-black" style={{ border: '2px solid #000', padding: '0' }}>
+        <div className="hall-ticket-container bg-white text-black flex flex-col min-h-[280mm] shadow-md" style={{ border: '2px solid #000', padding: '0' }}>
 
           {/* Header */}
         {selectedTemplate === 'bglrgm' ? (
           <div className="flex items-center border-b-2 border-black px-3 py-2.5 mb-0">
             <div className="w-20 shrink-0 flex items-center justify-center">
-              <img src={bglrgmLogo} alt="BGLRGM Logo" className="w-20 h-auto object-contain" />
+              <img src={bglrgmLogo} alt="BGLRGM Logo" className="w-20 h-auto object-contain translate-x-2" />
             </div>
             <div className="flex-1 text-center overflow-hidden px-1">
               <h1 className="text-[#1e3a8a] text-[19px] sm:text-[20px] font-black m-0 leading-snug uppercase whitespace-nowrap tracking-tight" style={{ fontFamily: 'Times New Roman, serif' }}>
@@ -257,8 +257,8 @@ const HallTicketModal = ({ students, exam, template = 'rg_modern', onClose }) =>
         </div>
 
         {/* Modal Body with Display Content */}
-        <div className="overflow-y-auto p-8 flex flex-col gap-8 items-center bg-slate-200">
-          <div className="w-full flex flex-col gap-8 max-w-[210mm]">
+        <div className="overflow-y-auto p-6 sm:p-8 flex flex-col gap-8 items-center bg-slate-200">
+          <div className="w-full max-w-[210mm] bg-white p-[6mm] shadow-xl">
             {students?.length > 0 && renderTicket(students[currentIndex], currentIndex)}
           </div>
         </div>
