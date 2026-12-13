@@ -646,7 +646,7 @@ const DesignationTab = () => {
                     </label>
                     <input
                       type="text"
-                      className="w-full rounded-xl border-gray-200 p-3"
+                      className="w-full rounded-xl border border-gray-200 shadow-sm focus:border-brand-500 p-3"
                       placeholder="Enter location..."
                       value={formData.location}
                       onChange={(e) =>
@@ -661,7 +661,7 @@ const DesignationTab = () => {
                     </label>
                     <input
                       type="text"
-                      className="w-full rounded-xl border-gray-200 p-3"
+                      className="w-full rounded-xl border border-gray-200 shadow-sm focus:border-brand-500 p-3"
                       placeholder="Enter description..."
                       value={formData.description}
                       onChange={(e) =>
@@ -821,7 +821,7 @@ const DesignationTab = () => {
                       <input
                         type="number"
                         min="0"
-                        className="w-full rounded-xl border-gray-200 p-3"
+                        className="w-full rounded-xl border border-gray-200 shadow-sm focus:border-brand-500 p-3"
                         value={sem.noOfSubjects}
                         onChange={(e) => {
                           const val = Number(e.target.value);

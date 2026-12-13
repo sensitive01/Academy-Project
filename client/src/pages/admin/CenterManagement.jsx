@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { createPortal } from "react-dom";
+import { useNavigate } from "react-router-dom";
 import {
   Plus,
   Trash2,
@@ -16,6 +17,11 @@ import {
   Eye,
   EyeOff,
   MoreVertical,
+  Shield,
+  Copy,
+  Check,
+  CheckCircle2,
+  X,
 } from "lucide-react";
 import api from "../../services/api";
 import toast from "react-hot-toast";
@@ -90,7 +96,7 @@ const ActionsDropdown = ({
           onClick={() => { setOpen(false); openLoginModal(row); }} 
           className="w-full text-left px-4 py-2.5 text-[13px] font-semibold flex items-center gap-3 hover:bg-slate-50 transition-colors text-slate-700"
         >
-          <Key size={16} className="text-blue-600"/> Center Credentials
+          <Key size={16} className="text-brand-600"/> Center Credentials
         </button>
       )}
       {activeTab === "batches" && (
@@ -150,6 +156,7 @@ const toTitleCase = (str) => {
 };
 
 const CenterManagement = ({ isTab = false }) => {
+  const navigate = useNavigate();
   const activeTab = "centers";
   const [data, setData] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -212,19 +219,6 @@ const CenterManagement = ({ isTab = false }) => {
     setData(data.map((item) => (item._id === updatedBatch._id ? updatedBatch : item)));
     setShowAssignStudentsModal(false);
   };
-
-  // Login Management State
-  const [showLoginModal, setShowLoginModal] = useState(false);
-  const [selectedCenter, setSelectedCenter] = useState(null);
-  const [showPassword, setShowPassword] = useState(false);
-  const [loginData, setLoginData] = useState({
-    name: "",
-    email: "",
-    password: "",
-    role: "center"
-  });
-  const [isSavingLogin, setIsSavingLogin] = useState(false);
-  const [centerUsers, setCenterUsers] = useState([]);
 
   // Assign Subjects State
   const [showAssignSubjectModal, setShowAssignSubjectModal] = useState(false);
@@ -394,84 +388,8 @@ const CenterManagement = ({ isTab = false }) => {
     setCurrentId(null);
   };
 
-  const openLoginModal = async (center) => {
-    setCurrentId(center._id);
-    setSelectedCenter(center);
-    setShowPassword(false);
-    setLoginData({ name: center.name, email: "", password: "", role: "center" });
-    setCenterUsers([]);
-    try {
-      const { data } = await api.get(`/centers/${center._id}/login`);
-      if (data && data.length > 0) {
-        setCenterUsers(data);
-        const existing = data.find((u) => u.role === "center");
-        if (existing) {
-          setLoginData({
-            name: existing.name || center.name,
-            email: existing.email || "",
-            password: "",
-            role: "center",
-          });
-        }
-      }
-    } catch (error) {
-      console.error("Error fetching login:", error);
-    }
-    setShowLoginModal(true);
-  };
-
-  const handleRoleSelectChange = (role) => {
-    setShowPassword(false);
-    const existing = centerUsers.find((u) => u.role === role);
-    if (existing) {
-      setLoginData({
-        name: existing.name || selectedCenter?.name || "",
-        email: existing.email || "",
-        password: "",
-        role: role,
-      });
-    } else {
-      setLoginData({
-        name: selectedCenter?.name || "",
-        email: "",
-        password: "",
-        role: role,
-      });
-    }
-  };
-
-  const handleSelectAccount = (user) => {
-    setShowPassword(false);
-    setLoginData({
-      name: user.name || "",
-      email: user.email || "",
-      password: "",
-      role: user.role,
-    });
-  };
-
-  const handleLoginSubmit = async (e) => {
-    e.preventDefault();
-    if (loading) return; // prevent double submission
-    setIsSavingLogin(true);
-    try {
-      await api.post(`/centers/${currentId}/login`, loginData);
-      toast.success("Center login saved successfully");
-      // refresh users
-      const { data } = await api.get(`/centers/${currentId}/login`);
-      setCenterUsers(data);
-      const updated = data.find((u) => u.role === loginData.role);
-      setLoginData({
-        name: updated?.name || loginData.name,
-        email: updated?.email || loginData.email,
-        password: "",
-        role: loginData.role,
-      });
-    } catch (error) {
-      toast.error(error.response?.data?.message || "Error saving login");
-    } finally {
-      setIsSavingLogin(false);
-    }
+  const openLoginModal = (center) => {
+    navigate(`/dashboard/admin/centers/${center._id}/credentials`);
   };
 
   const openAssignSubjectModal = (batch) => {
@@ -553,6 +471,24 @@ const CenterManagement = ({ isTab = false }) => {
             <span className="text-gray-500 font-medium">
               {r.location || "N/A"}
             </span>
+          ),
+        },
+        {
+          name: "Credentials",
+          center: true,
+          width: "160px",
+          cell: r => (
+            <button
+              onClick={(e) => {
+                e.stopPropagation();
+                openLoginModal(r);
+              }}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-brand-50 text-brand-700 hover:bg-brand-100 hover:text-brand-800 border border-brand-200 transition-all shadow-xs group"
+              title="Click to view all credentials for this center"
+            >
+              <Key size={13} className="text-brand-600 group-hover:rotate-12 transition-transform" />
+              <span>View Logins</span>
+            </button>
           ),
         },
       ]
@@ -722,7 +658,7 @@ const CenterManagement = ({ isTab = false }) => {
                     type="text"
                     required
                     autoFocus
-                    className="w-full rounded-xl border-gray-200 shadow-sm focus:border-brand-500 focus:ring-brand-500 border p-3"
+                    className="w-full rounded-xl border-gray-200 shadow-sm focus:border-brand-500  border p-3"
                     placeholder={`Enter ${config[activeTab].singular.toLowerCase()} name...`}
                     value={formData.name}
                     onChange={(e) =>
@@ -745,7 +681,7 @@ const CenterManagement = ({ isTab = false }) => {
                   {formData.feeType === "Other" && (
                     <div>
                       <label className="block text-sm font-semibold text-gray-700 mb-1">Specify Other Fee</label>
-                      <input type="text" required className="w-full rounded-xl border-gray-200 shadow-sm focus:border-brand-500 focus:ring-brand-500 border p-3" value={formData.otherFeeType} onChange={e => setFormData({ ...formData, otherFeeType: e.target.value })} placeholder="E.g., Library Fee" />
+                      <input type="text" required className="w-full rounded-xl border-gray-200 shadow-sm focus:border-brand-500  border p-3" value={formData.otherFeeType} onChange={e => setFormData({ ...formData, otherFeeType: e.target.value })} placeholder="E.g., Library Fee" />
                     </div>
                   )}
                   <div>
@@ -782,7 +718,7 @@ const CenterManagement = ({ isTab = false }) => {
                   </div>
                   <div>
                     <label className="block text-sm font-semibold text-gray-700 mb-1">Fee Amount (₹)</label>
-                    <input type="number" required className="w-full rounded-xl border-gray-200 shadow-sm focus:border-brand-500 focus:ring-brand-500 border p-3" value={formData.fee} onChange={e => setFormData({ ...formData, fee: Number(e.target.value) })} />
+                    <input type="number" required className="w-full rounded-xl border-gray-200 shadow-sm focus:border-brand-500  border p-3" value={formData.fee} onChange={e => setFormData({ ...formData, fee: Number(e.target.value) })} />
                   </div>
                 </>
               )}
@@ -795,7 +731,7 @@ const CenterManagement = ({ isTab = false }) => {
                     </label>
                     <input
                       type="text"
-                      className="w-full rounded-xl border-gray-200 p-3"
+                      className="w-full rounded-xl border border-gray-200 shadow-sm focus:border-brand-500 p-3"
                       placeholder="Enter center ID..."
                       value={formData.centerId}
                       onChange={(e) =>
@@ -809,7 +745,7 @@ const CenterManagement = ({ isTab = false }) => {
                     </label>
                     <input
                       type="text"
-                      className="w-full rounded-xl border-gray-200 p-3"
+                      className="w-full rounded-xl border border-gray-200 shadow-sm focus:border-brand-500 p-3"
                       placeholder="Enter location..."
                       value={formData.location}
                       onChange={(e) =>
@@ -824,7 +760,7 @@ const CenterManagement = ({ isTab = false }) => {
                     </label>
                     <input
                       type="text"
-                      className="w-full rounded-xl border-gray-200 p-3"
+                      className="w-full rounded-xl border border-gray-200 shadow-sm focus:border-brand-500 p-3"
                       placeholder="Enter description..."
                       value={formData.description}
                       onChange={(e) =>
@@ -844,7 +780,7 @@ const CenterManagement = ({ isTab = false }) => {
                     <input
                       type="text"
                       required
-                      className="w-full rounded-xl border-gray-200 shadow-sm focus:border-brand-500 focus:ring-brand-500 border p-3"
+                      className="w-full rounded-xl border-gray-200 shadow-sm focus:border-brand-500  border p-3"
                       placeholder="Enter subject code..."
                       value={formData.code}
                       onChange={(e) =>
@@ -858,7 +794,7 @@ const CenterManagement = ({ isTab = false }) => {
                     </label>
                     <select
                       required
-                      className="w-full rounded-xl border-gray-200 shadow-sm focus:border-brand-500 focus:ring-brand-500 border p-3"
+                      className="w-full rounded-xl border-gray-200 shadow-sm focus:border-brand-500  border p-3"
                       value={formData.type}
                       onChange={(e) =>
                         setFormData({ ...formData, type: e.target.value })
@@ -875,18 +811,18 @@ const CenterManagement = ({ isTab = false }) => {
                 <>
                   <div>
                     <label className="block text-sm font-semibold text-gray-700 mb-1">Batch ID</label>
-                    <input type="text" required className="w-full rounded-xl border-gray-200 shadow-sm focus:border-brand-500 focus:ring-brand-500 border p-3" value={formData.batchId} onChange={e => setFormData({ ...formData, batchId: e.target.value })} />
+                    <input type="text" required className="w-full rounded-xl border-gray-200 shadow-sm focus:border-brand-500  border p-3" value={formData.batchId} onChange={e => setFormData({ ...formData, batchId: e.target.value })} />
                   </div>
                   <div>
                     <label className="block text-sm font-semibold text-gray-700 mb-1">Center</label>
-                    <select required className="w-full rounded-xl border-gray-200 shadow-sm focus:border-brand-500 focus:ring-brand-500 border p-3 bg-white" value={formData.center} onChange={e => setFormData({ ...formData, center: e.target.value })}>
+                    <select required className="w-full rounded-xl border-gray-200 shadow-sm focus:border-brand-500  border p-3 bg-white" value={formData.center} onChange={e => setFormData({ ...formData, center: e.target.value })}>
                       <option value="">Select Center</option>
                       {centersList.map(c => <option key={c._id} value={c._id}>{c.name}</option>)}
                     </select>
                   </div>
                   <div>
                     <label className="block text-sm font-semibold text-gray-700 mb-1">Course</label>
-                    <select required className="w-full rounded-xl border-gray-200 shadow-sm focus:border-brand-500 focus:ring-brand-500 border p-3 bg-white" value={formData.course} onChange={e => setFormData({ ...formData, course: e.target.value })}>
+                    <select required className="w-full rounded-xl border-gray-200 shadow-sm focus:border-brand-500  border p-3 bg-white" value={formData.course} onChange={e => setFormData({ ...formData, course: e.target.value })}>
                       <option value="">Select Course</option>
                       {coursesList.map(c => <option key={c._id} value={c._id}>{c.title}</option>)}
                     </select>
@@ -894,21 +830,21 @@ const CenterManagement = ({ isTab = false }) => {
                   <div className="grid grid-cols-2 gap-4">
                     <div>
                       <label className="block text-sm font-semibold text-gray-700 mb-1">Start Date</label>
-                      <input type="month" required className="w-full rounded-xl border-gray-200 shadow-sm focus:border-brand-500 focus:ring-brand-500 border p-3" value={formData.period?.startDate} onChange={e => setFormData({ ...formData, period: { ...formData.period, startDate: e.target.value } })} />
+                      <input type="month" required className="w-full rounded-xl border-gray-200 shadow-sm focus:border-brand-500  border p-3" value={formData.period?.startDate} onChange={e => setFormData({ ...formData, period: { ...formData.period, startDate: e.target.value } })} />
                     </div>
                     <div>
                       <label className="block text-sm font-semibold text-gray-700 mb-1">End Date</label>
-                      <input type="month" required className="w-full rounded-xl border-gray-200 shadow-sm focus:border-brand-500 focus:ring-brand-500 border p-3" value={formData.period?.endDate} onChange={e => setFormData({ ...formData, period: { ...formData.period, endDate: e.target.value } })} />
+                      <input type="month" required className="w-full rounded-xl border-gray-200 shadow-sm focus:border-brand-500  border p-3" value={formData.period?.endDate} onChange={e => setFormData({ ...formData, period: { ...formData.period, endDate: e.target.value } })} />
                     </div>
                   </div>
 
                   <div>
                     <label className="block text-sm font-semibold text-gray-700 mb-1">Certificate Date (Optional)</label>
-                    <input type="date" className="w-full rounded-xl border-gray-200 shadow-sm focus:border-brand-500 focus:ring-brand-500 border p-3" value={formData.certificateDate} onChange={e => setFormData({ ...formData, certificateDate: e.target.value })} />
+                    <input type="date" className="w-full rounded-xl border-gray-200 shadow-sm focus:border-brand-500  border p-3" value={formData.certificateDate} onChange={e => setFormData({ ...formData, certificateDate: e.target.value })} />
                   </div>
                   <div>
                     <label className="block text-sm font-semibold text-gray-700 mb-1">Number of Semesters</label>
-                    <input type="number" min="1" required className="w-full rounded-xl border-gray-200 shadow-sm focus:border-brand-500 focus:ring-brand-500 border p-3" value={formData.numberOfSemesters} onChange={e => {
+                    <input type="number" min="1" required className="w-full rounded-xl border-gray-200 shadow-sm focus:border-brand-500  border p-3" value={formData.numberOfSemesters} onChange={e => {
                       const num = Number(e.target.value);
                       setFormData(prev => ({ ...prev, numberOfSemesters: num, semesters: prev.semesters.slice(0, num) }));
                     }} />
@@ -983,7 +919,7 @@ const CenterManagement = ({ isTab = false }) => {
                       <input
                         type="number"
                         min="0"
-                        className="w-full rounded-xl border-gray-200 p-3"
+                        className="w-full rounded-xl border border-gray-200 shadow-sm focus:border-brand-500 p-3"
                         value={sem.noOfSubjects}
                         onChange={(e) => {
                           const val = Number(e.target.value);
@@ -1033,132 +969,7 @@ const CenterManagement = ({ isTab = false }) => {
         </div>
       )}
 
-      {/* Login Modal */}
-      {showLoginModal && (
-        <div className="fixed inset-0 z-50 overflow-y-auto bg-slate-900/40 backdrop-blur-sm flex items-start justify-center p-4 py-10">
-          <div className="bg-white rounded-2xl max-w-2xl w-full p-6 shadow-2xl scale-in-center">
-            <div className="flex items-center justify-between mb-6 border-b border-slate-100 pb-4">
-              <div className="flex items-center gap-3">
-                <div className="p-2 bg-blue-50 text-blue-600 rounded-lg">
-                  <Key size={20} />
-                </div>
-                <h2 className="text-xl font-bold text-gray-900">Manage Center Logins</h2>
-              </div>
-              <button onClick={() => setShowLoginModal(false)} className="text-slate-400 hover:text-slate-600">✕</button>
-            </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-              {/* Existing Users List */}
-              <div className="border-r border-slate-100 pr-6">
-                <h3 className="text-sm font-bold text-slate-700 mb-4">Existing Accounts</h3>
-                {centerUsers.length === 0 ? (
-                  <p className="text-sm text-slate-500">No accounts created for this center yet.</p>
-                ) : (
-                  <div className="space-y-3">
-                    {centerUsers.map((u) => {
-                      const isSelected = loginData.role === u.role;
-                      return (
-                        <div
-                          key={u._id}
-                          onClick={() => handleSelectAccount(u)}
-                          className={`p-3 rounded-xl border flex justify-between items-center cursor-pointer transition-all ${
-                            isSelected
-                              ? "bg-blue-50 border-blue-300 ring-2 ring-blue-500/20 shadow-sm"
-                              : "bg-slate-50 border-slate-100 hover:bg-slate-100/80"
-                          }`}
-                        >
-                          <div className="overflow-hidden">
-                            <p className="text-sm font-bold text-slate-800 truncate">{u.name}</p>
-                            <p className="text-xs text-slate-500 truncate">{u.email}</p>
-                          </div>
-                          <div className="px-2 py-1 bg-brand-50 text-brand-700 text-[10px] font-bold rounded capitalize whitespace-nowrap">
-                            {u.role.replace('-', ' ')}
-                          </div>
-                        </div>
-                      );
-                    })}
-                  </div>
-                )}
-              </div>
-
-              {/* Create/Update Form */}
-              <div>
-                <h3 className="text-sm font-bold text-slate-700 mb-4">Create or Update Account</h3>
-                <form onSubmit={handleLoginSubmit} autoComplete="off" className="space-y-4">
-                  <div>
-                    <label className="block text-sm font-semibold text-gray-700 mb-1">Role</label>
-                    <select
-                      required
-                      className="w-full rounded-xl border border-gray-200 p-2.5 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500"
-                      value={loginData.role}
-                      onChange={(e) => handleRoleSelectChange(e.target.value)}
-                    >
-                      <option value="center">Center Admin</option>
-                      <option value="center-hr">Center HR</option>
-                      <option value="center-finance">Center Finance</option>
-                    </select>
-                    <p className="text-[10px] text-slate-500 mt-1">* Creating an account for an existing role will update it.</p>
-                  </div>
-                  <div>
-                    <label className="block text-sm font-semibold text-gray-700 mb-1">Display Name</label>
-                    <input
-                      type="text"
-                      required
-                      autoComplete="off"
-                      className="w-full rounded-xl border border-gray-200 p-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500"
-                      value={loginData.name}
-                      onChange={(e) => setLoginData({ ...loginData, name: e.target.value })}
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-sm font-semibold text-gray-700 mb-1">Email Address</label>
-                    <input
-                      type="email"
-                      required
-                      autoComplete="off"
-                      name="center_account_email"
-                      className="w-full rounded-xl border border-gray-200 p-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500"
-                      value={loginData.email}
-                      onChange={(e) => setLoginData({ ...loginData, email: e.target.value })}
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-sm font-semibold text-gray-700 mb-1">Password</label>
-                    <div className="relative">
-                      <input
-                        type={showPassword ? "text" : "password"}
-                        autoComplete="new-password"
-                        name="center_account_password"
-                        className="w-full rounded-xl border border-gray-200 p-2.5 pr-10 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500"
-                        placeholder={centerUsers.some(u => u.role === loginData.role) ? "Enter new password to update..." : "Enter password..."}
-                        value={loginData.password}
-                        onChange={(e) => setLoginData({ ...loginData, password: e.target.value })}
-                      />
-                      <button
-                        type="button"
-                        onClick={() => setShowPassword(!showPassword)}
-                        className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 focus:outline-none transition-colors p-1"
-                        title={showPassword ? "Hide password" : "Show password"}
-                      >
-                        {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
-                      </button>
-                    </div>
-                  </div>
-                  <div className="pt-2">
-                    <button
-                      type="submit"
-                      disabled={isSavingLogin}
-                      className="w-full py-2.5 bg-blue-600 text-white text-sm font-semibold rounded-xl hover:bg-blue-700 shadow-md transition-all disabled:opacity-50"
-                    >
-                      {isSavingLogin ? "Saving..." : "Save Account"}
-                    </button>
-                  </div>
-                </form>
-              </div>
-            </div>
-          </div>
-        </div>
-      )}
 
       {showAssignStudentsModal && currentBatchAssignStudents && (
         <AssignStudentsModal

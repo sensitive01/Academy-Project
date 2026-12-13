@@ -1,11 +1,13 @@
 const express = require("express");
 const router = express.Router();
 const Payment = require("../models/Payment");
+const Student = require("../models/Student");
+const { optionalProtect } = require("../middleware/authMiddleware");
 
 ////////////////////////////////////////////////////////////
 // ✅ GET ALL PAYMENTS (WITH TYPE FILTER SUPPORT)
 ////////////////////////////////////////////////////////////
-router.get("/payments", async (req, res) => {
+router.get("/payments", optionalProtect, async (req, res) => {
   try {
     const { type, month, year, all } = req.query;
     const page = parseInt(req.query.page) || 1;
@@ -21,6 +23,15 @@ router.get("/payments", async (req, res) => {
       const startDate = new Date(y, m - 1, 1);
       const endDate = new Date(y, m, 0, 23, 59, 59, 999);
       filter.createdAt = { $gte: startDate, $lte: endDate };
+    }
+
+    if (req.user && ["center", "center-finance", "center-hr"].includes(req.user.role?.toLowerCase()) && req.user.center) {
+      const centerStudents = await Student.find({ center: req.user.center }).select("_id");
+      const centerStudentIds = centerStudents.map(s => s._id);
+      filter.$or = [
+        { student: { $in: centerStudentIds } },
+        { center: req.user.center }
+      ];
     }
 
     const total = await Payment.countDocuments(filter);

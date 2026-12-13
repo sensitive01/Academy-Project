@@ -1,11 +1,12 @@
 import React, { useState, useRef, useEffect } from 'react';
 import axios from 'axios';
 import { toast } from 'react-hot-toast';
-import { Search, Calendar, FileText, ArrowRight, ArrowLeft, Printer } from 'lucide-react';
+import { Search, Calendar, FileText, ArrowRight, ArrowLeft, Download } from 'lucide-react';
 import logoHeader from "../../assets/RG-Academy.png";
 import logo from '../../assets/logo-2.jpeg';
+import bglrgmLogo from '../../assets/BGLRGM_logo.png';
 
-const PublicHallTicket = () => {
+const PublicHallTicket = ({ onStepChange }) => {
   const [step, setStep] = useState(1);
   const [studentId, setStudentId] = useState('');
   const [dob, setDob] = useState('');
@@ -16,6 +17,10 @@ const PublicHallTicket = () => {
   useEffect(() => {
     window.scrollTo(0, 0);
   }, []);
+
+  useEffect(() => {
+    if (onStepChange) onStepChange(step);
+  }, [step, onStepChange]);
 
   const handleFetchHallTicket = async (e) => {
     e.preventDefault();
@@ -61,17 +66,19 @@ const PublicHallTicket = () => {
     doc.write(`
       <html>
         <head>
-          <title>Print Hall Ticket</title>
+          <title>Hall Ticket - ${hallTicketData?.student?.studentId || 'Student'}</title>
           ${styleTags}
           <style>
-            @page { size: A4; margin: 10mm; }
+            @page { size: A4; margin: 6mm; }
             body { font-family: Arial, sans-serif; margin: 0; padding: 0; background: #fff; color: #000; }
-            .hall-ticket-container { padding: 20px; border: 2px solid #000; box-sizing: border-box; position: relative; }
+            .hall-ticket-container { padding: 0; border: 2px solid #000; box-sizing: border-box; position: relative; page-break-inside: avoid; break-inside: avoid; display: flex; flex-direction: column; min-height: 280mm; max-height: 282mm; }
+            .hall-ticket-footer { margin-top: auto; }
             
             @media print {
               body { background: #fff !important; -webkit-print-color-adjust: exact; }
               button { display: none; }
-              .hall-ticket-container { border: 2px solid #000 !important; }
+              .hall-ticket-container { border: 2px solid #000 !important; padding: 0 !important; page-break-inside: avoid; break-inside: avoid; min-height: 280mm !important; max-height: 282mm !important; display: flex !important; flex-direction: column !important; }
+              .hall-ticket-footer { margin-top: auto !important; }
             }
           </style>
         </head>
@@ -109,101 +116,118 @@ const PublicHallTicket = () => {
     if (!hallTicketData) return null;
     const { student, hallTicket } = hallTicketData;
     const { exam } = hallTicket;
-    
+    const activeTemplate = hallTicket?.template || 'rg_modern';
+
     // Fallback if populate didn't work as expected
     const courseTitle = student.enrolledCourses?.[0]?.course?.title || exam?.course?.title || "N/A";
 
     return (
       <div>
-        <div className="hall-ticket-container bg-white text-black" style={{ border: '2px solid #000', padding: '20px' }}>
+        <div className="hall-ticket-container bg-white text-black" style={{ border: '2px solid #000', padding: '0' }}>
           {/* Header */}
-        <div className="flex items-center border-b-2 border-black pb-2 mb-0">
-          <div className="w-32 text-center p-2">
-            <img src={logo} alt="Logo" className="w-24 h-auto mx-auto" />
-          </div>
-          <div className="flex-1 text-center overflow-hidden">
-            <h1 className="text-[#1e3a8a] text-2xl sm:text-3xl font-bold m-0 whitespace-nowrap" style={{ fontFamily: 'Times New Roman, serif' }}>
-              RG MODERN COMMUNITY COLLEGE
-            </h1>
-            <div className="text-[11px] font-bold mt-1 text-[#1e3a8a]">Managed By - R.G MODERN EDUCATIONAL AND CHARITABLE TRUST - (RGMECT)</div>
-            <div className="text-[10px] mt-1 text-[#1e3a8a] max-w-lg mx-auto">No: 21, 3rd Floor, 9th Main, 6th Cross, RK Layout – 2nd Stage, Padmanabha Nagar, Bengaluru – 560070, Karnataka. Email : rgmect@gmail.com</div>
-            <div className="text-lg font-bold mt-2 uppercase text-[#1e3a8a]">
-              EXAM HALL TICKET – {exam?.name || "N/A"}
+        {activeTemplate === 'bglrgm' ? (
+          <div className="flex items-center border-b-2 border-black px-3 py-2.5 mb-0">
+            <div className="w-20 shrink-0 flex items-center justify-center">
+              <img src={bglrgmLogo} alt="BGLRGM Logo" className="w-20 h-auto object-contain" />
+            </div>
+            <div className="flex-1 text-center overflow-hidden px-1">
+              <h1 className="text-[#1e3a8a] text-[19px] sm:text-[20px] font-black m-0 leading-snug uppercase whitespace-nowrap tracking-tight" style={{ fontFamily: 'Times New Roman, serif' }}>
+                BGLRGM Institute Of Vocational Education Training
+              </h1>
+              <div className="text-sm font-bold mt-1 uppercase text-[#1e3a8a]">
+                EXAM HALL TICKET DEC 2026
+              </div>
             </div>
           </div>
-        </div>
+          ) : (
+            <div className="flex items-center border-b-2 border-black px-4 py-2 mb-0">
+              <div className="w-32 text-center p-2">
+                <img src={logo} alt="Logo" className="w-24 h-auto mx-auto" />
+              </div>
+              <div className="flex-1 text-center overflow-hidden">
+                <h1 className="text-[#1e3a8a] text-2xl sm:text-3xl font-bold m-0 whitespace-nowrap" style={{ fontFamily: 'Times New Roman, serif' }}>
+                  RG MODERN COMMUNITY COLLEGE
+                </h1>
+                <div className="text-[11px] font-bold mt-1 text-[#1e3a8a]">Managed By - R.G MODERN EDUCATIONAL AND CHARITABLE TRUST - (RGMECT)</div>
+                <div className="text-[10px] mt-1 text-[#1e3a8a] max-w-lg mx-auto">No: 21, 3rd Floor, 9th Main, 6th Cross, RK Layout – 2nd Stage, Padmanabha Nagar, Bengaluru – 560070, Karnataka. Email : rgmect@gmail.com</div>
+                <div className="text-lg font-bold mt-2 uppercase text-[#1e3a8a]">
+                  EXAM HALL TICKET – {exam?.name || "N/A"}
+                </div>
+              </div>
+            </div>
+          )}
 
-        {/* Info Box */}
-        <div className="flex border-b-2 border-black">
-          <div className="flex-1 p-4 border-r-2 border-black text-[15px] leading-relaxed font-semibold">
-            <div className="grid grid-cols-[130px_10px_1fr] gap-1">
-              <div className="text-[#1e3a8a]">Enrolment No</div>
-              <div className="text-[#1e3a8a]">:</div>
-              <div className="text-black">{student.studentId}</div>
+          {/* Info Box */}
+          <div className="flex border-b-2 border-black">
+            <div className="flex-1 p-3 border-r-2 border-black text-[14px] leading-snug font-semibold">
+              <div className="grid grid-cols-[130px_10px_1fr] gap-1 items-baseline">
+                <div className="text-[#1e3a8a]">Candidate Name</div>
+                <div className="text-[#1e3a8a]">:</div>
+                <div className="uppercase font-bold text-black">{student.studentNameEnglish}</div>
 
-              <div className="text-[#1e3a8a]">Candidate Name</div>
-              <div className="text-[#1e3a8a]">:</div>
-              <div className="uppercase font-bold text-lg text-black">{student.studentNameEnglish}</div>
+                <div className="text-[#1e3a8a]">Enrolment No</div>
+                <div className="text-[#1e3a8a]">:</div>
+                <div className="text-black">{student.studentId}</div>
 
-              <div className="text-[#1e3a8a]">Programme</div>
-              <div className="text-[#1e3a8a]">:</div>
-              <div className="uppercase text-black">{courseTitle}</div>
+                <div className="text-[#1e3a8a]">Programme</div>
+                <div className="text-[#1e3a8a]">:</div>
+                <div className="uppercase text-black">{courseTitle}</div>
 
-              <div className="text-[#1e3a8a]">Exam Centre</div>
-              <div className="text-[#1e3a8a]">:</div>
-              <div className="uppercase font-bold text-black">{exam?.centers?.[0]?.name || "N/A"}</div>
+                <div className="text-[#1e3a8a]">Exam Centre</div>
+                <div className="text-[#1e3a8a]">:</div>
+                <div className="uppercase font-bold text-black">{exam?.centers?.[0]?.name || "N/A"}</div>
+              </div>
+            </div>
+            <div className="w-[210px] p-3 flex flex-col items-center justify-center text-center text-[13px] text-[#1e3a8a] font-semibold">
+              <div className="h-20 w-16 border-2 border-dashed border-slate-300 mb-2 flex items-center justify-center text-xs text-slate-400">Photo</div>
+              <div className="leading-tight">Signature of Candidate<br />(In front of Invigilator)</div>
             </div>
           </div>
-          <div className="w-[220px] p-4 flex flex-col items-center justify-center text-center text-[15px] text-[#1e3a8a] font-semibold">
-            <div className="h-24 w-20 border-2 border-dashed border-slate-300 mb-4 flex items-center justify-center text-xs text-slate-400">Photo</div>
-            <div>Signature of<br />Candidate<br />(In front of<br />Invigilator)</div>
-          </div>
-        </div>
 
         {/* Timetable Table */}
         <table className="w-full border-collapse" style={{ border: 'none', marginTop: '0px' }}>
           <thead>
             <tr>
-              <th className="border-2 border-black border-t-0 p-3 text-center w-16 text-[#1e3a8a]">S.NO</th>
-              <th className="border-2 border-black border-t-0 p-3 text-center w-32 text-[#1e3a8a]">DATE OF<br />EXAM</th>
-              <th className="border-2 border-black border-t-0 p-3 text-center w-40 text-[#1e3a8a]">SUBJECT<br />CODE</th>
-              <th className="border-2 border-black border-t-0 p-3 text-center text-[#1e3a8a]">TITLE OF THE PAPER</th>
-              <th className="border-2 border-black border-t-0 p-3 text-center w-40 text-[#1e3a8a]">INVIGILATOR<br />SIGNATURE</th>
+              <th className="border-2 border-black border-t-0 border-l-0 py-1.5 px-2 text-center w-12 text-[#1e3a8a] text-xs leading-tight">S.NO</th>
+              <th className="border-2 border-black border-t-0 py-1.5 px-2 text-center w-24 text-[#1e3a8a] text-xs leading-tight">DATE OF<br />EXAM</th>
+              <th className="border-2 border-black border-t-0 py-1.5 px-2 text-center w-28 text-[#1e3a8a] text-xs leading-tight">SUBJECT<br />CODE</th>
+              <th className="border-2 border-black border-t-0 py-1.5 px-2 text-center text-[#1e3a8a] text-xs leading-tight">TITLE OF THE PAPER</th>
+              <th className="border-2 border-black border-t-0 border-r-0 py-1.5 px-2 text-center w-36 text-[#1e3a8a] text-xs leading-tight">INVIGILATOR<br />SIGNATURE</th>
             </tr>
           </thead>
           <tbody>
             {exam?.subjects?.map((subConfig, subIdx) => {
               const dateStr = subConfig.date ? new Date(subConfig.date).toLocaleDateString('en-GB').replace(/\//g, '-') : "N/A";
               return (
-                <tr key={subIdx}>
-                  <td className="border-2 border-black p-3 text-center text-black font-bold">{subIdx + 1}</td>
-                  <td className="border-2 border-black p-3 text-center text-black font-bold">{dateStr}</td>
-                  <td className="border-2 border-black p-3 text-center text-black uppercase font-bold">{subConfig.subject?.code || "N/A"}</td>
-                  <td className="border-2 border-black p-3 text-left text-black uppercase font-bold pl-4">{subConfig.subject?.name || "N/A"}</td>
-                  <td className="border-2 border-black p-3"></td>
+                <tr key={subIdx} className="h-10">
+                  <td className="border-2 border-black border-l-0 py-1 px-2 text-center text-black font-bold text-xs leading-tight">{subIdx + 1}</td>
+                  <td className="border-2 border-black py-1 px-2 text-center text-black font-bold text-xs leading-tight">{dateStr}</td>
+                  <td className="border-2 border-black py-1 px-2 text-center text-black uppercase font-bold text-xs leading-tight">{subConfig.subject?.code || "N/A"}</td>
+                  <td className="border-2 border-black py-1 px-2 text-left text-black uppercase font-bold pl-3 text-xs leading-tight">{subConfig.subject?.name || "N/A"}</td>
+                  <td className="border-2 border-black border-r-0 py-1 px-2"></td>
                 </tr>
               );
             })}
           </tbody>
         </table>
 
-        {/* Footer Box */}
-        <div className="border-2 border-black border-t-0 border-l-0 border-r-0 p-4 flex justify-between items-end font-bold text-[15px] text-[#1e3a8a]">
-          <div className="leading-relaxed"></div>
-          <div className="pr-12 pt-16 text-black font-semibold">
-            Examiner Signature
+          {/* Footer Box */}
+          <div className="p-3 flex justify-between items-end font-bold text-[14px] text-[#1e3a8a]">
+            <div className="leading-relaxed"></div>
+            <div className="pr-12 pt-10 text-black font-semibold">
+              Examiner Signature
+            </div>
           </div>
-        </div>
-      </div>
 
-        {/* Instructions */}
-        <div className="mt-6 px-4" style={{ pageBreakBefore: 'always' }}>
-          <div className="font-bold text-[15px] mb-3 text-[#1e3a8a]">Instructions to the Candidates:</div>
-          <ul className="list-disc pl-5 text-[12px] text-justify leading-relaxed text-[#1e3a8a] space-y-1">
-            {instructions.map((inst, i) => (
-              <li key={i}>{inst}</li>
-            ))}
-          </ul>
+          {/* Instructions */}
+          <div className="hall-ticket-instructions border-t-2 border-black p-3 flex-1">
+            <div className="font-bold text-[14px] mb-1.5 text-[#1e3a8a]">Instructions to the Candidates:</div>
+            <ul className="list-disc pl-5 text-[10.5px] text-justify leading-snug text-[#1e3a8a] space-y-0.5">
+              {instructions.map((inst, i) => (
+                <li key={i}>{inst}</li>
+              ))}
+            </ul>
+          </div>
         </div>
       </div>
     );
@@ -236,7 +260,7 @@ const PublicHallTicket = () => {
                       id="studentId"
                       value={studentId}
                       onChange={(e) => setStudentId(e.target.value)}
-                      className="block w-full pl-10 pr-3 py-2.5 border border-slate-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-blue-500 uppercase text-slate-900"
+                      className="block w-full pl-10 pr-3 py-2.5 border border-slate-300 rounded-md focus:outline-none focus:border-brand-500 uppercase text-slate-900"
                       placeholder="e.g. STU-XXXX-YYYY"
                       required
                     />
@@ -254,7 +278,7 @@ const PublicHallTicket = () => {
                       id="dob"
                       value={dob}
                       onChange={(e) => setDob(e.target.value)}
-                      className="block w-full pl-10 pr-3 py-2.5 border border-slate-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-blue-500 uppercase text-slate-900"
+                      className="block w-full pl-10 pr-3 py-2.5 border border-slate-300 rounded-md focus:outline-none focus:border-brand-500 uppercase text-slate-900"
                       required
                     />
                   </div>
@@ -292,9 +316,9 @@ const PublicHallTicket = () => {
                   onClick={handlePrint}
                   className="bg-indigo-600 text-white px-5 py-2 rounded-lg flex items-center gap-2 hover:bg-indigo-700 transition-colors shadow-md font-medium"
                 >
-                  <Printer size={18} /> Print Hall Ticket
+                  <Download size={18} /> Save PDF
                 </button>
-                <button 
+                <button
                   onClick={() => { setStep(1); setHallTicketData(null); setStudentId(''); setDob(''); }}
                   className="flex items-center gap-2 text-sm font-semibold text-slate-600 hover:text-blue-600 transition-colors bg-slate-100 hover:bg-blue-50 px-4 py-2 rounded-lg"
                 >

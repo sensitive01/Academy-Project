@@ -166,7 +166,7 @@ const AddEmployeeModal = ({ isOpen, onClose, employee = null }) => {
           salary: "",
           shiftStart: "",
           shiftEnd: "",
-          center: (user?.role === 'center' || user?.role === 'hr') ? (user.center?._id || user.center) : "",
+          center: (['center', 'center-hr'].includes(user?.role?.toLowerCase())) ? (user.center?._id || user.center) : "",
           profilePic: null,
           idFile: null,
           certificateFile: null,
@@ -382,25 +382,25 @@ const AddEmployeeModal = ({ isOpen, onClose, employee = null }) => {
                   <div>
                     <label className="block text-xs font-semibold text-slate-500 mb-1">Name <span className="text-red-500">*</span></label>
                     <div className="flex gap-2">
-                        <input type="text" required className="w-1/2 px-3 py-2 rounded-lg border border-slate-200 focus:ring-2 focus:ring-brand-500 text-sm" placeholder="First Name" value={formData.firstName} onChange={(e) => setFormData({...formData, firstName: e.target.value})} />
-                        <input type="text" required className="w-1/2 px-3 py-2 rounded-lg border border-slate-200 focus:ring-2 focus:ring-brand-500 text-sm" placeholder="Last Name" value={formData.lastName} onChange={(e) => setFormData({...formData, lastName: e.target.value})} />
+                        <input type="text" required className="w-1/2 px-3 py-2 rounded-lg border border-slate-200 focus:outline-none focus:border-brand-500 text-sm" placeholder="First Name" value={formData.firstName} onChange={(e) => setFormData({...formData, firstName: e.target.value})} />
+                        <input type="text" required className="w-1/2 px-3 py-2 rounded-lg border border-slate-200 focus:outline-none focus:border-brand-500 text-sm" placeholder="Last Name" value={formData.lastName} onChange={(e) => setFormData({...formData, lastName: e.target.value})} />
                     </div>
                   </div>
                   <div>
                     <label className="block text-xs font-semibold text-slate-500 mb-1">Mobile Number <span className="text-red-500">*</span></label>
-                    <input type="tel" required className="w-full px-3 py-2 rounded-lg border border-slate-200 focus:ring-2 focus:ring-brand-500 text-sm" placeholder="+91 9876543210" value={formData.phone} onChange={(e) => setFormData({...formData, phone: e.target.value})} />
+                    <input type="tel" required className="w-full px-3 py-2 rounded-lg border border-slate-200 focus:outline-none focus:border-brand-500 text-sm" placeholder="+91 9876543210" value={formData.phone} onChange={(e) => setFormData({...formData, phone: e.target.value})} />
                   </div>
                   <div>
                     <label className="block text-xs font-semibold text-slate-500 mb-1">Personal Email ID <span className="text-red-500">*</span></label>
-                    <input type="email" required className="w-full px-3 py-2 rounded-lg border border-slate-200 focus:ring-2 focus:ring-brand-500 text-sm" placeholder="email@example.com" value={formData.email} onChange={(e) => setFormData({...formData, email: e.target.value})} />
+                    <input type="email" required className="w-full px-3 py-2 rounded-lg border border-slate-200 focus:outline-none focus:border-brand-500 text-sm" placeholder="email@example.com" value={formData.email} onChange={(e) => setFormData({...formData, email: e.target.value})} />
                   </div>
                   <div>
                     <label className="block text-xs font-semibold text-slate-500 mb-1">Date of Birth</label>
-                    <input type="date" className="w-full px-3 py-2 rounded-lg border border-slate-200 focus:ring-2 focus:ring-brand-500 text-sm" value={formData.dob} onChange={(e) => setFormData({...formData, dob: e.target.value})} />
+                    <input type="date" className="w-full px-3 py-2 rounded-lg border border-slate-200 focus:outline-none focus:border-brand-500 text-sm" value={formData.dob} onChange={(e) => setFormData({...formData, dob: e.target.value})} />
                   </div>
                   <div>
                     <label className="block text-xs font-semibold text-slate-500 mb-1">Gender</label>
-                    <select className="w-full px-3 py-2 rounded-lg border border-slate-200 focus:ring-2 focus:ring-brand-500 text-sm" value={formData.gender} onChange={(e) => setFormData({...formData, gender: e.target.value})}>
+                    <select className="w-full px-3 py-2 rounded-lg border border-slate-200 focus:outline-none focus:border-brand-500 text-sm" value={formData.gender} onChange={(e) => setFormData({...formData, gender: e.target.value})}>
                       <option value="">Select Gender</option>
                       <option value="male">Male</option>
                       <option value="female">Female</option>
@@ -409,7 +409,7 @@ const AddEmployeeModal = ({ isOpen, onClose, employee = null }) => {
                   </div>
                   <div>
                     <label className="block text-xs font-semibold text-slate-500 mb-1">Marital Status</label>
-                    <select className="w-full px-3 py-2 rounded-lg border border-slate-200 focus:ring-2 focus:ring-brand-500 text-sm" value={formData.maritalStatus} onChange={(e) => setFormData({...formData, maritalStatus: e.target.value})}>
+                    <select className="w-full px-3 py-2 rounded-lg border border-slate-200 focus:outline-none focus:border-brand-500 text-sm" value={formData.maritalStatus} onChange={(e) => setFormData({...formData, maritalStatus: e.target.value})}>
                       <option value="">Select Status</option>
                       <option value="single">Single</option>
                       <option value="married">Married</option>
@@ -419,7 +419,7 @@ const AddEmployeeModal = ({ isOpen, onClose, employee = null }) => {
                   </div>
                   <div>
                     <label className="block text-xs font-semibold text-slate-500 mb-1">Blood Group</label>
-                    <select className="w-full px-3 py-2 rounded-lg border border-slate-200 focus:ring-2 focus:ring-brand-500 text-sm" value={formData.bloodGroup} onChange={(e) => setFormData({...formData, bloodGroup: e.target.value})}>
+                    <select className="w-full px-3 py-2 rounded-lg border border-slate-200 focus:outline-none focus:border-brand-500 text-sm" value={formData.bloodGroup} onChange={(e) => setFormData({...formData, bloodGroup: e.target.value})}>
                       <option value="">Select Blood Group</option>
                       <option value="A+">A+</option><option value="A-">A-</option>
                       <option value="B+">B+</option><option value="B-">B-</option>
@@ -429,26 +429,26 @@ const AddEmployeeModal = ({ isOpen, onClose, employee = null }) => {
                   </div>
                   <div>
                     <label className="block text-xs font-semibold text-slate-500 mb-1">Guardian's Name</label>
-                    <input type="text" className="w-full px-3 py-2 rounded-lg border border-slate-200 focus:ring-2 focus:ring-brand-500 text-sm" value={formData.guardianName} onChange={(e) => setFormData({...formData, guardianName: e.target.value})} />
+                    <input type="text" className="w-full px-3 py-2 rounded-lg border border-slate-200 focus:outline-none focus:border-brand-500 text-sm" value={formData.guardianName} onChange={(e) => setFormData({...formData, guardianName: e.target.value})} />
                   </div>
                   <div className="md:col-span-2">
                     <div className="h-px bg-slate-100 my-2"></div>
                   </div>
                   <div>
                     <label className="block text-xs font-semibold text-slate-500 mb-1">Emergency Contact Name</label>
-                    <input type="text" className="w-full px-3 py-2 rounded-lg border border-slate-200 focus:ring-2 focus:ring-brand-500 text-sm" value={formData.emergencyContactName} onChange={(e) => setFormData({...formData, emergencyContactName: e.target.value})} />
+                    <input type="text" className="w-full px-3 py-2 rounded-lg border border-slate-200 focus:outline-none focus:border-brand-500 text-sm" value={formData.emergencyContactName} onChange={(e) => setFormData({...formData, emergencyContactName: e.target.value})} />
                   </div>
                   <div>
                     <label className="block text-xs font-semibold text-slate-500 mb-1">Emergency Contact Mobile</label>
-                    <input type="tel" className="w-full px-3 py-2 rounded-lg border border-slate-200 focus:ring-2 focus:ring-brand-500 text-sm" value={formData.emergencyContactMobile} onChange={(e) => setFormData({...formData, emergencyContactMobile: e.target.value})} />
+                    <input type="tel" className="w-full px-3 py-2 rounded-lg border border-slate-200 focus:outline-none focus:border-brand-500 text-sm" value={formData.emergencyContactMobile} onChange={(e) => setFormData({...formData, emergencyContactMobile: e.target.value})} />
                   </div>
                   <div>
                     <label className="block text-xs font-semibold text-slate-500 mb-1">Emergency Contact Relationship</label>
-                    <input type="text" className="w-full px-3 py-2 rounded-lg border border-slate-200 focus:ring-2 focus:ring-brand-500 text-sm" value={formData.emergencyContactRelationship} onChange={(e) => setFormData({...formData, emergencyContactRelationship: e.target.value})} />
+                    <input type="text" className="w-full px-3 py-2 rounded-lg border border-slate-200 focus:outline-none focus:border-brand-500 text-sm" value={formData.emergencyContactRelationship} onChange={(e) => setFormData({...formData, emergencyContactRelationship: e.target.value})} />
                   </div>
                   <div className="md:col-span-2">
                     <label className="block text-xs font-semibold text-slate-500 mb-1">Emergency Contact Address</label>
-                    <textarea rows="2" className="w-full px-3 py-2 rounded-lg border border-slate-200 focus:ring-2 focus:ring-brand-500 text-sm" value={formData.emergencyContactAddress} onChange={(e) => setFormData({...formData, emergencyContactAddress: e.target.value})}></textarea>
+                    <textarea rows="2" className="w-full px-3 py-2 rounded-lg border border-slate-200 focus:outline-none focus:border-brand-500 text-sm" value={formData.emergencyContactAddress} onChange={(e) => setFormData({...formData, emergencyContactAddress: e.target.value})}></textarea>
                   </div>
                 </div>
               </div>
@@ -463,23 +463,23 @@ const AddEmployeeModal = ({ isOpen, onClose, employee = null }) => {
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <div>
                     <label className="block text-xs font-semibold text-slate-500 mb-1">Aadhaar</label>
-                    <input type="text" className="w-full px-3 py-2 rounded-lg border border-slate-200 focus:ring-2 focus:ring-brand-500 text-sm" value={formData.aadhaar} onChange={(e) => setFormData({...formData, aadhaar: e.target.value})} />
+                    <input type="text" className="w-full px-3 py-2 rounded-lg border border-slate-200 focus:outline-none focus:border-brand-500 text-sm" value={formData.aadhaar} onChange={(e) => setFormData({...formData, aadhaar: e.target.value})} />
                   </div>
                   <div>
                     <label className="block text-xs font-semibold text-slate-500 mb-1">PAN</label>
-                    <input type="text" className="w-full px-3 py-2 rounded-lg border border-slate-200 focus:ring-2 focus:ring-brand-500 text-sm" value={formData.pan} onChange={(e) => setFormData({...formData, pan: e.target.value})} />
+                    <input type="text" className="w-full px-3 py-2 rounded-lg border border-slate-200 focus:outline-none focus:border-brand-500 text-sm" value={formData.pan} onChange={(e) => setFormData({...formData, pan: e.target.value})} />
                   </div>
                   <div>
                     <label className="block text-xs font-semibold text-slate-500 mb-1">Driving License</label>
-                    <input type="text" className="w-full px-3 py-2 rounded-lg border border-slate-200 focus:ring-2 focus:ring-brand-500 text-sm" value={formData.drivingLicense} onChange={(e) => setFormData({...formData, drivingLicense: e.target.value})} />
+                    <input type="text" className="w-full px-3 py-2 rounded-lg border border-slate-200 focus:outline-none focus:border-brand-500 text-sm" value={formData.drivingLicense} onChange={(e) => setFormData({...formData, drivingLicense: e.target.value})} />
                   </div>
                   <div>
                     <label className="block text-xs font-semibold text-slate-500 mb-1">Voter ID</label>
-                    <input type="text" className="w-full px-3 py-2 rounded-lg border border-slate-200 focus:ring-2 focus:ring-brand-500 text-sm" value={formData.voterId} onChange={(e) => setFormData({...formData, voterId: e.target.value})} />
+                    <input type="text" className="w-full px-3 py-2 rounded-lg border border-slate-200 focus:outline-none focus:border-brand-500 text-sm" value={formData.voterId} onChange={(e) => setFormData({...formData, voterId: e.target.value})} />
                   </div>
                   <div>
                     <label className="block text-xs font-semibold text-slate-500 mb-1">UAN</label>
-                    <input type="text" className="w-full px-3 py-2 rounded-lg border border-slate-200 focus:ring-2 focus:ring-brand-500 text-sm" value={formData.uan} onChange={(e) => setFormData({...formData, uan: e.target.value})} />
+                    <input type="text" className="w-full px-3 py-2 rounded-lg border border-slate-200 focus:outline-none focus:border-brand-500 text-sm" value={formData.uan} onChange={(e) => setFormData({...formData, uan: e.target.value})} />
                   </div>
                 </div>
               </div>
@@ -494,11 +494,11 @@ const AddEmployeeModal = ({ isOpen, onClose, employee = null }) => {
                 <div className="grid grid-cols-1 gap-4">
                   <div>
                     <label className="block text-xs font-semibold text-slate-500 mb-1">Current Address</label>
-                    <textarea rows="2" className="w-full px-3 py-2 rounded-lg border border-slate-200 focus:ring-2 focus:ring-brand-500 text-sm" value={formData.currentAddress} onChange={(e) => setFormData({...formData, currentAddress: e.target.value})}></textarea>
+                    <textarea rows="2" className="w-full px-3 py-2 rounded-lg border border-slate-200 focus:outline-none focus:border-brand-500 text-sm" value={formData.currentAddress} onChange={(e) => setFormData({...formData, currentAddress: e.target.value})}></textarea>
                   </div>
                   <div>
                     <label className="block text-xs font-semibold text-slate-500 mb-1">Permanent Address</label>
-                    <textarea rows="2" className="w-full px-3 py-2 rounded-lg border border-slate-200 focus:ring-2 focus:ring-brand-500 text-sm" value={formData.permanentAddress} onChange={(e) => setFormData({...formData, permanentAddress: e.target.value})}></textarea>
+                    <textarea rows="2" className="w-full px-3 py-2 rounded-lg border border-slate-200 focus:outline-none focus:border-brand-500 text-sm" value={formData.permanentAddress} onChange={(e) => setFormData({...formData, permanentAddress: e.target.value})}></textarea>
                   </div>
                 </div>
               </div>
@@ -513,14 +513,14 @@ const AddEmployeeModal = ({ isOpen, onClose, employee = null }) => {
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4 bg-amber-50 p-4 rounded-xl border border-amber-100">
                   <div>
                     <label className="block text-xs font-bold text-amber-800 mb-1">System Role <span className="text-red-500">*</span></label>
-                    <select required className="w-full px-3 py-2 rounded-lg border border-amber-200 focus:ring-2 focus:ring-brand-500 text-sm bg-white" value={formData.role} onChange={(e) => setFormData({...formData, role: e.target.value})}>
+                    <select required className="w-full px-3 py-2 rounded-lg border border-slate-200 focus:outline-none focus:border-brand-500 text-sm bg-white" value={formData.role} onChange={(e) => setFormData({...formData, role: e.target.value})}>
                       {roles.map(r => <option key={r._id} value={r.name}>{r.name}</option>)}
                     </select>
                     <p className="text-[10px] text-amber-600 mt-1">Determines login access</p>
                   </div>
                   <div>
                     <label className="block text-xs font-bold text-amber-800 mb-1">Center Assignment <span className="text-red-500">*</span></label>
-                    <select required className="w-full px-3 py-2 rounded-lg border border-amber-200 focus:ring-2 focus:ring-brand-500 text-sm bg-white" value={formData.center} onChange={(e) => setFormData({...formData, center: e.target.value})}>
+                    <select required disabled={['center', 'center-hr'].includes(user?.role?.toLowerCase())} className={`w-full px-3 py-2 rounded-lg border border-slate-200 focus:outline-none focus:border-brand-500 text-sm ${['center', 'center-hr'].includes(user?.role?.toLowerCase()) ? 'bg-slate-100 text-slate-500 cursor-not-allowed' : 'bg-white'}`} value={formData.center} onChange={(e) => setFormData({...formData, center: e.target.value})}>
                       <option value="">Select Center</option>
                       {centers.map(c => <option key={c._id} value={c._id}>{c.name}</option>)}
                     </select>

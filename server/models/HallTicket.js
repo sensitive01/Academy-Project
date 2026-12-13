@@ -1,4 +1,4 @@
-﻿const mongoose = require('mongoose');
+const mongoose = require('mongoose');
 
 const hallTicketSchema = new mongoose.Schema({
   exam: {
@@ -10,6 +10,10 @@ const hallTicketSchema = new mongoose.Schema({
     type: mongoose.Schema.Types.ObjectId,
     ref: 'Student',
   }],
+  template: {
+    type: String,
+    default: 'rg_modern',
+  },
   generatedAt: {
     type: Date,
     default: Date.now,

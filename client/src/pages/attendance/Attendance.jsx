@@ -88,7 +88,7 @@ const Attendance = ({ employeeOnly = false, studentOnly = false, internOnly = fa
     if (!user) return;
     try {
       setLoading(true);
-      const params = ["admin", "center"].includes(user.role) ? {} : { name: user.name };
+      const params = ["admin", "center", "center-hr"].includes(user.role?.toLowerCase()) ? {} : { name: user.name };
       const res = await api.get(`${API_URL}/attendance`, {
         headers: { Authorization: `Bearer ${token}` },
         params,
@@ -478,11 +478,11 @@ const Attendance = ({ employeeOnly = false, studentOnly = false, internOnly = fa
                   {!showForm && (
                     <button
                       onClick={() => setShowForm(true)}
-                      disabled={hasMarkedToday && !["admin", "hr", "center"].includes(user.role)}
-                      className={`bg-indigo-600 hover:bg-indigo-700 transition text-white px-6 py-2.5 rounded-xl shadow-md w-full md:w-auto ${(hasMarkedToday && !["admin", "hr", "center"].includes(user.role)) ? "opacity-50 cursor-not-allowed" : ""
+                      disabled={hasMarkedToday && !["admin", "hr", "center", "center-hr"].includes(user.role?.toLowerCase())}
+                      className={`bg-indigo-600 hover:bg-indigo-700 transition text-white px-6 py-2.5 rounded-xl shadow-md w-full md:w-auto ${(hasMarkedToday && !["admin", "hr", "center", "center-hr"].includes(user.role?.toLowerCase())) ? "opacity-50 cursor-not-allowed" : ""
                         }`}
                     >
-                      {(hasMarkedToday && !["admin", "hr", "center"].includes(user.role)) ? "Already Marked" : "+ Add Attendance"}
+                      {(hasMarkedToday && !["admin", "hr", "center", "center-hr"].includes(user.role?.toLowerCase())) ? "Already Marked" : "+ Add Attendance"}
                     </button>
                   )}
                 </div>
@@ -491,7 +491,7 @@ const Attendance = ({ employeeOnly = false, studentOnly = false, internOnly = fa
               {/* FORM */}
               {showForm && (
                 <div className="bg-white rounded-2xl shadow-lg border p-6 w-full max-w-md mx-auto mb-6">
-                  {["admin", "hr", "center"].includes(user.role) ? (
+                  {["admin", "hr", "center", "center-hr"].includes(user.role?.toLowerCase()) ? (
                     <form onSubmit={handleAdminSubmit} className="flex flex-col gap-4">
                       <h2 className="text-xl font-bold text-slate-800">Manual Attendance Entry</h2>
                       
@@ -501,7 +501,7 @@ const Attendance = ({ employeeOnly = false, studentOnly = false, internOnly = fa
                           required
                           value={adminForm.targetUserId} 
                           onChange={e => setAdminForm({...adminForm, targetUserId: e.target.value})}
-                          className="px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-indigo-500 outline-none w-full"
+                          className="px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-brand-500 w-full"
                         >
                           <option value="">Select User</option>
                           {studentOnly ? (
@@ -528,7 +528,7 @@ const Attendance = ({ employeeOnly = false, studentOnly = false, internOnly = fa
                           required
                           value={adminForm.date} 
                           onChange={e => setAdminForm({...adminForm, date: e.target.value})}
-                          className="px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-indigo-500 outline-none w-full"
+                          className="px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-brand-500 w-full"
                         />
                       </div>
 
@@ -540,7 +540,7 @@ const Attendance = ({ employeeOnly = false, studentOnly = false, internOnly = fa
                             required
                             value={adminForm.loginTime} 
                             onChange={e => setAdminForm({...adminForm, loginTime: e.target.value})}
-                            className="px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-indigo-500 outline-none w-full"
+                            className="px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-brand-500 w-full"
                           />
                         </div>
                         <div className="flex flex-col gap-1 flex-1">
@@ -549,7 +549,7 @@ const Attendance = ({ employeeOnly = false, studentOnly = false, internOnly = fa
                             type="time" 
                             value={adminForm.logoutTime} 
                             onChange={e => setAdminForm({...adminForm, logoutTime: e.target.value})}
-                            className="px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-indigo-500 outline-none w-full"
+                            className="px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-brand-500 w-full"
                           />
                         </div>
                       </div>
@@ -628,7 +628,7 @@ const Attendance = ({ employeeOnly = false, studentOnly = false, internOnly = fa
                         placeholder={studentOnly ? "Search by name..." : "Search by name or role..."}
                         value={searchTerm}
                         onChange={(e) => setSearchTerm(e.target.value)}
-                        className="w-full pl-11 pr-4 py-2.5 bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-4 focus:ring-indigo-600/10 focus:border-indigo-600 transition-all shadow-sm text-sm font-medium"
+                        className="w-full pl-11 pr-4 py-2.5 bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500 transition-all shadow-sm text-sm font-medium"
                       />
                     </div>
 
@@ -642,7 +642,7 @@ const Attendance = ({ employeeOnly = false, studentOnly = false, internOnly = fa
                           type="date"
                           value={filterFrom}
                           onChange={(e) => setFilterFrom(e.target.value)}
-                          className="border border-slate-300 px-4 py-2 rounded-xl shadow-sm focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none transition"
+                          className="border border-slate-300 px-4 py-2 rounded-xl shadow-sm focus:outline-none focus:border-brand-500 transition"
                         />
                       </div>
 
@@ -655,7 +655,7 @@ const Attendance = ({ employeeOnly = false, studentOnly = false, internOnly = fa
                           type="date"
                           value={filterTo}
                           onChange={(e) => setFilterTo(e.target.value)}
-                          className="border border-slate-300 px-4 py-2 rounded-xl shadow-sm focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none transition"
+                          className="border border-slate-300 px-4 py-2 rounded-xl shadow-sm focus:outline-none focus:border-brand-500 transition"
                         />
                       </div>
                     </div>

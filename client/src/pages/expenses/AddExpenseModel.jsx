@@ -20,7 +20,7 @@ const AddExpenseModal = ({ isOpen, onClose, onAdded, defaultCategory = "" }) => 
   const [submittedBy, setSubmittedBy] = useState("");
   const { user } = useAuth();
 
-  const isPrivileged = user?.role === "admin" || user?.role === "finance";
+  const isPrivileged = ["admin", "finance", "center", "center-finance"].includes(user?.role?.toLowerCase());
 
   useEffect(() => {
     if (isOpen && isPrivileged) {

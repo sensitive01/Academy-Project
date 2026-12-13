@@ -53,7 +53,7 @@ router.post("/apply", protect, upload.single("file"), async (req, res) => {
     let targetUserId = req.user._id;
     let targetUserName = req.body.employeeName;
 
-    if (appliedFor && req.user.role === "admin") {
+    if (appliedFor && ["admin", "center", "center-hr"].includes(req.user.role?.toLowerCase())) {
       const targetUser = await User.findById(appliedFor);
       if (targetUser) {
         targetUserId = targetUser._id;
@@ -64,35 +64,60 @@ router.post("/apply", protect, upload.single("file"), async (req, res) => {
     if (mode === "leave") {
       const employee = await Employee.findOne({ user: targetUserId });
       if (employee) {
-        const leaveKeyMap = {
-          "Privileged Leave": "privilegedLeave",
-          "Sick Leave": "sickLeave",
-          "Casual Leave": "casualLeave"
-        };
-        const leaveKey = leaveKeyMap[leaveType];
+        const cycle = employee.leaveDetails?.leaveCycle || "Monthly";
+        const normalizedType = (leaveType || "").trim().toLowerCase();
         
-        if (leaveKey) {
-          const maxAllowed = employee.leaveBalances ? employee.leaveBalances[leaveKey] : 0;
-          
-          // Filter by the month of the start date
-          const targetStartDate = new Date(startDate);
-          const startOfMonth = new Date(targetStartDate.getFullYear(), targetStartDate.getMonth(), 1);
-          const endOfMonth = new Date(targetStartDate.getFullYear(), targetStartDate.getMonth() + 1, 0, 23, 59, 59, 999);
+        // Find matching policy in employee.leaveDetails.leavePolicy
+        const policy = (employee.leaveDetails?.leavePolicy || []).find(
+          p => (p.leaveType || "").trim().toLowerCase() === normalizedType
+        );
 
-          // Calculate already applied (pending or approved) for THIS MONTH
+        let maxAllowed = null;
+        if (policy) {
+          maxAllowed = Number(policy.allowedLeaves) || 0;
+        } else {
+          const leaveKeyMap = {
+            "privileged leave": "privilegedLeave",
+            "sick leave": "sickLeave",
+            "casual leave": "casualLeave"
+          };
+          const key = leaveKeyMap[normalizedType];
+          if (key && employee.leaveBalances && employee.leaveBalances[key] !== undefined) {
+            maxAllowed = Number(employee.leaveBalances[key]) || 0;
+          }
+        }
+
+        // Only enforce limit if policy/balance is configured
+        if (maxAllowed !== null) {
+          const targetStartDate = new Date(startDate);
+          let startOfCycle, endOfCycle;
+          if (cycle === "Yearly") {
+            startOfCycle = new Date(targetStartDate.getFullYear(), 0, 1, 0, 0, 0, 0);
+            endOfCycle = new Date(targetStartDate.getFullYear(), 11, 31, 23, 59, 59, 999);
+          } else {
+            startOfCycle = new Date(targetStartDate.getFullYear(), targetStartDate.getMonth(), 1, 0, 0, 0, 0);
+            endOfCycle = new Date(targetStartDate.getFullYear(), targetStartDate.getMonth() + 1, 0, 23, 59, 59, 999);
+          }
+
+          // Safely escape regex characters in leaveType
+          const escapedType = (leaveType || "").trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+          // Calculate already applied (pending or approved) for this cycle
           const existingLeaves = await Leave.find({
             userId: targetUserId,
             mode: "leave",
-            leaveType: leaveType,
+            leaveType: { $regex: new RegExp(`^${escapedType}$`, "i") },
             status: { $in: ["pending", "approved"] },
-            startDate: { $gte: startOfMonth, $lte: endOfMonth }
+            startDate: { $gte: startOfCycle, $lte: endOfCycle }
           });
           
           const alreadyAppliedCount = existingLeaves.reduce((acc, curr) => acc + (curr.numDays || 0), 0);
           
           if (alreadyAppliedCount + Number(numDays) > maxAllowed) {
+            const cycleText = cycle === "Yearly" ? "year" : "month";
+            const remaining = Math.max(0, maxAllowed - alreadyAppliedCount);
             return res.status(400).json({ 
-              message: "Leave limit reached so contact the administration" 
+              message: `Leave limit reached for ${leaveType}. Remaining balance: ${remaining} day(s) (Allowed: ${maxAllowed} day(s) per ${cycleText}, already applied: ${alreadyAppliedCount} day(s)).` 
             });
           }
         }
@@ -174,6 +199,74 @@ router.post("/apply", protect, upload.single("file"), async (req, res) => {
 });
 
 
+// Helper to calculate leave balance for a single leave and employee
+function computeLeaveBalance(emp, leave, activeLeavesForUser = []) {
+  if (!emp || leave.mode !== "leave" || !leave.startDate) return null;
+
+  const cycle = emp.leaveDetails?.leaveCycle || "Monthly";
+  const leaveDate = new Date(leave.startDate);
+  
+  let startOfCycle, endOfCycle;
+  if (cycle === "Yearly") {
+    startOfCycle = new Date(leaveDate.getFullYear(), 0, 1, 0, 0, 0, 0);
+    endOfCycle = new Date(leaveDate.getFullYear(), 11, 31, 23, 59, 59, 999);
+  } else {
+    startOfCycle = new Date(leaveDate.getFullYear(), leaveDate.getMonth(), 1, 0, 0, 0, 0);
+    endOfCycle = new Date(leaveDate.getFullYear(), leaveDate.getMonth() + 1, 0, 23, 59, 59, 999);
+  }
+
+  const normalizedType = (leave.leaveType || "").trim().toLowerCase();
+  const policy = (emp.leaveDetails?.leavePolicy || []).find(
+    p => (p.leaveType || "").trim().toLowerCase() === normalizedType
+  );
+
+  let maxAllowed = 0;
+  if (policy) {
+    maxAllowed = Number(policy.allowedLeaves) || 0;
+  } else {
+    const leaveKeyMap = {
+      "privileged leave": "privilegedLeave",
+      "sick leave": "sickLeave",
+      "casual leave": "casualLeave"
+    };
+    const key = leaveKeyMap[normalizedType];
+    maxAllowed = key && emp.leaveBalances ? (Number(emp.leaveBalances[key]) || 0) : 0;
+  }
+
+  // Filter user leaves for this cycle & matching leave type
+  const userCycleLeaves = activeLeavesForUser.filter(l => {
+    if ((l.leaveType || "").trim().toLowerCase() !== normalizedType) return false;
+    if (!l.startDate) return false;
+    const lDate = new Date(l.startDate);
+    return lDate >= startOfCycle && lDate <= endOfCycle;
+  });
+
+  const approvedCount = userCycleLeaves
+    .filter(l => l.status === "approved")
+    .reduce((sum, curr) => sum + (curr.numDays || 0), 0);
+
+  const pendingCount = userCycleLeaves
+    .filter(l => l.status === "pending")
+    .reduce((sum, curr) => sum + (curr.numDays || 0), 0);
+
+  const requestedDays = Number(leave.numDays) || 1;
+  const availableBalance = maxAllowed - approvedCount;
+  const remainingAfterApproval = availableBalance - requestedDays;
+  const alreadyAppliedCount = approvedCount + pendingCount;
+
+  return {
+    maxAllowed,
+    alreadyAppliedCount,
+    approvedCount,
+    pendingCount,
+    availableBalance,
+    remainingAfterApproval,
+    remaining: availableBalance,
+    requestedDays,
+    leaveCycle: cycle
+  };
+}
+
 // Helper function to append balances
 async function appendLeaveBalances(leaves) {
   const allEmployees = await Employee.find({});
@@ -184,53 +277,51 @@ async function appendLeaveBalances(leaves) {
     if (emp.user) empMap[emp.user.toString()] = emp;
   });
 
-  const leaveStatsMap = {};
+  const leavesByUser = {};
   allActiveLeaves.forEach(l => {
-    if (!l.userId || !l.startDate) return;
-    const leaveDate = new Date(l.startDate);
-    const monthKey = `${leaveDate.getFullYear()}_${leaveDate.getMonth()}`;
-    const key = `${l.userId.toString()}_${l.leaveType}_${monthKey}`;
-    if (!leaveStatsMap[key]) leaveStatsMap[key] = { approved: 0, pending: 0 };
-    if (l.status === 'approved') leaveStatsMap[key].approved += (l.numDays || 0);
-    if (l.status === 'pending') leaveStatsMap[key].pending += (l.numDays || 0);
+    if (!l.userId) return;
+    const uId = l.userId.toString();
+    if (!leavesByUser[uId]) leavesByUser[uId] = [];
+    leavesByUser[uId].push(l);
   });
-
-  const leaveKeyMap = {
-    "Privileged Leave": "privilegedLeave",
-    "Sick Leave": "sickLeave",
-    "Casual Leave": "casualLeave"
-  };
 
   return leaves.map(leave => {
     let leaveBalanceInfo = null;
     if (leave.mode === "leave" && leave.userId && leave.startDate) {
       const emp = empMap[leave.userId.toString()];
-      if (emp) {
-        const leaveDate = new Date(leave.startDate);
-        const monthKey = `${leaveDate.getFullYear()}_${leaveDate.getMonth()}`;
-        const leaveKey = leaveKeyMap[leave.leaveType];
-        if (leaveKey) {
-          const maxAllowed = emp.leaveBalances ? (emp.leaveBalances[leaveKey] || 0) : 0;
-          const stats = leaveStatsMap[`${leave.userId.toString()}_${leave.leaveType}_${monthKey}`] || { approved: 0, pending: 0 };
-          const alreadyAppliedCount = stats.approved + stats.pending;
-          leaveBalanceInfo = {
-            maxAllowed,
-            alreadyAppliedCount,
-            approvedCount: stats.approved,
-            pendingCount: stats.pending,
-            remaining: maxAllowed - alreadyAppliedCount
-          };
-        }
-      }
+      const userLeaves = leavesByUser[leave.userId.toString()] || [];
+      leaveBalanceInfo = computeLeaveBalance(emp, leave, userLeaves);
     }
     return { ...leave.toObject(), leaveBalanceInfo };
   });
 }
 
+const adminOrCenter = (req, res, next) => {
+  if (req.user && ["admin", "hr", "center", "center-hr"].includes(req.user.role?.toLowerCase())) {
+    next();
+  } else {
+    res.status(403).json({ message: "Not authorized" });
+  }
+};
+
 // =================== GET ALL LEAVES (All Users) ===================
-router.get("/all", protect, admin, async (req, res) => {
+router.get("/all", protect, adminOrCenter, async (req, res) => {
   try {
-    const leaves = await Leave.find().sort({ createdAt: -1 });
+    let query = {};
+    if (["center", "center-hr"].includes(req.user.role?.toLowerCase()) && req.user.center) {
+      const [centerEmployees, centerStudents] = await Promise.all([
+        Employee.find({ center: req.user.center }).select("user"),
+        Student.find({ center: req.user.center }).select("user")
+      ]);
+      const userIds = [
+        ...centerEmployees.map(e => e.user).filter(Boolean),
+        ...centerStudents.map(s => s.user).filter(Boolean),
+        req.user._id
+      ];
+      query.userId = { $in: userIds };
+    }
+
+    const leaves = await Leave.find(query).sort({ createdAt: -1 });
     const leavesWithBalances = await appendLeaveBalances(leaves);
     res.json(leavesWithBalances);
   } catch (err) {
@@ -249,44 +340,15 @@ router.get("/:id", protect, async (req, res) => {
     }
 
     let leaveBalanceInfo = null;
-    if (leave.mode === "leave") {
+    if (leave.mode === "leave" && leave.userId) {
       const employee = await Employee.findOne({ user: leave.userId });
       if (employee) {
-        const leaveKeyMap = {
-          "Privileged Leave": "privilegedLeave",
-          "Sick Leave": "sickLeave",
-          "Casual Leave": "casualLeave"
-        };
-        const leaveKey = leaveKeyMap[leave.leaveType];
-        
-        if (leaveKey) {
-          const maxAllowed = employee.leaveBalances ? employee.leaveBalances[leaveKey] : 0;
-          
-          const existingLeaves = await Leave.find({
-            userId: leave.userId,
-            mode: "leave",
-            leaveType: leave.leaveType,
-            status: { $in: ["pending", "approved"] }
-          });
-          
-          const approvedCount = existingLeaves
-            .filter(l => l.status === "approved")
-            .reduce((acc, curr) => acc + (curr.numDays || 0), 0);
-
-          const pendingCount = existingLeaves
-            .filter(l => l.status === "pending")
-            .reduce((acc, curr) => acc + (curr.numDays || 0), 0);
-          
-          const alreadyAppliedCount = approvedCount + pendingCount;
-          
-          leaveBalanceInfo = {
-            maxAllowed,
-            alreadyAppliedCount,
-            approvedCount,
-            pendingCount,
-            remaining: maxAllowed - alreadyAppliedCount
-          };
-        }
+        const activeLeaves = await Leave.find({
+          userId: leave.userId,
+          mode: "leave",
+          status: { $in: ["pending", "approved"] }
+        });
+        leaveBalanceInfo = computeLeaveBalance(employee, leave, activeLeaves);
       }
     }
 
@@ -356,7 +418,7 @@ router.delete("/:id", protect, async (req, res) => {
 
 
 // =================== APPROVE / REJECT LEAVE (Admin only) ===================
-router.patch("/:id/status", protect, admin, async (req, res) => {
+router.patch("/:id/status", protect, adminOrCenter, async (req, res) => {
   try {
     const { status } = req.body;
 
@@ -372,8 +434,49 @@ router.patch("/:id/status", protect, admin, async (req, res) => {
     leave.status = status;
     await leave.save();
 
-    // Get applicant user details
-    const applicant = await User.findById(leave.userId);
+    // ✅ Sync employee leaveBalance in employee.leaveDetails
+    if (leave.mode === "leave") {
+      const applicantUserId = leave.userId._id || leave.userId;
+      const employee = await Employee.findOne({ user: applicantUserId });
+      if (employee && employee.leaveDetails?.leavePolicy?.length) {
+        const cycle = employee.leaveDetails.leaveCycle || "Monthly";
+        const leaveDate = new Date(leave.startDate);
+        let startOfCycle, endOfCycle;
+        if (cycle === "Yearly") {
+          startOfCycle = new Date(leaveDate.getFullYear(), 0, 1, 0, 0, 0, 0);
+          endOfCycle = new Date(leaveDate.getFullYear(), 11, 31, 23, 59, 59, 999);
+        } else {
+          startOfCycle = new Date(leaveDate.getFullYear(), leaveDate.getMonth(), 1, 0, 0, 0, 0);
+          endOfCycle = new Date(leaveDate.getFullYear(), leaveDate.getMonth() + 1, 0, 23, 59, 59, 999);
+        }
+
+        const approvedLeaves = await Leave.find({
+          userId: applicantUserId,
+          mode: "leave",
+          status: "approved",
+          startDate: { $gte: startOfCycle, $lte: endOfCycle }
+        });
+
+        const updatedBalances = (employee.leaveDetails.leavePolicy || []).map(p => {
+          const typeLeaves = approvedLeaves.filter(
+            l => (l.leaveType || "").trim().toLowerCase() === (p.leaveType || "").trim().toLowerCase()
+          );
+          const approvedDays = typeLeaves.reduce((sum, l) => sum + (l.numDays || 0), 0);
+          const remainingBalance = Math.max(0, (Number(p.allowedLeaves) || 0) - approvedDays);
+          return {
+            leaveType: p.leaveType,
+            remainingBalance
+          };
+        });
+
+        employee.leaveDetails.leaveBalance = updatedBalances;
+        await employee.save();
+      }
+    }
+
+    // Get applicant user details safely
+    const applicantId = leave.userId?._id || leave.userId;
+    const applicant = leave.userId?.name ? leave.userId : await User.findById(applicantId);
     if (!applicant) {
       return res.status(404).json({ message: "Applicant not found" });
     }
@@ -383,7 +486,7 @@ router.patch("/:id/status", protect, admin, async (req, res) => {
     // ✅ 1. SEND NOTIFICATION TO THE APPLICANT (Student/Employee who applied)
     notificationPromises.push(
       Notification.create({
-        recipient: leave.userId,
+        recipient: applicantId,
         sender: req.user._id,
         type: status === "approved" ? "leave_approved" : "leave_rejected",
         title: status === "approved" ? "Leave Approved" : "Leave Rejected",
@@ -395,7 +498,7 @@ router.patch("/:id/status", protect, admin, async (req, res) => {
 
     // ✅ 2. IF APPLICANT IS A STUDENT, ALSO NOTIFY THE PARENT
     if (applicant.role === "student") {
-      const student = await Student.findOne({ user: leave.userId });
+      const student = await Student.findOne({ user: applicantId });
       if (student && student.parent) {
         notificationPromises.push(
           Notification.create({

@@ -9,6 +9,11 @@ const expenseSchema = new mongoose.Schema(
     date: { type: Date, default: Date.now },
     receipt: String,
 
+    center: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "Center",
+    },
+
     status: {
       type: String,
       enum: ["pending", "approved", "rejected", "reimbursed", "paid"],

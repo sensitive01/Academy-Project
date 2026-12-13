@@ -4,6 +4,8 @@ const multer = require("multer");
 const fs = require("fs");
 const Expense = require("../models/Expenses");
 const Payment = require("../models/Payment");
+const Employee = require("../models/Employee");
+const Student = require("../models/Student");
 const { protect } = require("../middleware/authMiddleware");
 const { validate } = require("../middleware/validationMiddleware");
 const { createExpenseValidation } = require("../validators/expenseValidator");
@@ -59,8 +61,9 @@ router.post("/", protect, upload.single("receipt"), createExpenseValidation, val
 
     const role = req.user.role.toLowerCase();
     let finalSubmittedBy = req.user._id;
+    const isCenterRole = ["center", "center-finance"].includes(role) && req.user.center;
 
-    if ((role === "admin" || role === "finance") && submittedBy) {
+    if ((role === "admin" || role === "finance" || isCenterRole) && submittedBy) {
       finalSubmittedBy = submittedBy;
     }
 
@@ -72,6 +75,7 @@ router.post("/", protect, upload.single("receipt"), createExpenseValidation, val
       date: date ? new Date(date) : Date.now(),
       receipt: req.file?.path,
       submittedBy: finalSubmittedBy,
+      center: isCenterRole ? req.user.center : undefined,
     });
 
     res.status(201).json({ success: true, data: expense });
@@ -90,7 +94,23 @@ router.get("/", protect, async (req, res) => {
 
     let query = {};
 
-    if (role !== "admin" && role !== "finance") {
+    if (["center", "center-finance"].includes(role) && req.user.center) {
+      const [centerEmployees, centerStudents] = await Promise.all([
+        Employee.find({ center: req.user.center }).select("user"),
+        Student.find({ center: req.user.center }).select("user")
+      ]);
+      const userIds = [
+        ...centerEmployees.map(e => e.user).filter(Boolean),
+        ...centerStudents.map(s => s.user).filter(Boolean),
+        req.user._id
+      ];
+      query = {
+        $or: [
+          { submittedBy: { $in: userIds } },
+          { center: req.user.center }
+        ]
+      };
+    } else if (role !== "admin" && role !== "finance") {
       query = { submittedBy: req.user._id };
     }
 
@@ -111,8 +131,8 @@ router.get("/", protect, async (req, res) => {
 
 router.patch("/:id/status", protect, async (req, res) => {
   try {
-    if (req.user.role.toLowerCase() !== "admin") {
-      return res.status(403).json({ message: "Admin only" });
+    if (!["admin", "center", "center-finance"].includes(req.user.role.toLowerCase())) {
+      return res.status(403).json({ message: "Admin/Center Finance only" });
     }
 
     const { status } = req.body;
@@ -154,7 +174,7 @@ router.patch("/:id/reimburse", protect, async (req, res) => {
   try {
     const role = req.user.role.toLowerCase();
 
-    if (role !== "admin" && role !== "finance") {
+    if (!["admin", "finance", "center", "center-finance"].includes(role)) {
       return res.status(403).json({ message: "Admin/Finance only" });
     }
 
@@ -207,6 +227,7 @@ router.patch("/:id/reimburse", protect, async (req, res) => {
       notes: `Expense reimbursement for ${expense.title}`,
 
       referenceInvoice: expense._id.toString(),
+      center: expense.center || req.user.center || undefined,
     });
 
     res.json({
@@ -229,7 +250,7 @@ router.patch("/:id/pay", protect, async (req, res) => {
   try {
     const role = req.user.role.toLowerCase();
 
-    if (role !== "admin" && role !== "finance") {
+    if (!["admin", "finance", "center", "center-finance"].includes(role)) {
       return res.status(403).json({ message: "Admin/Finance only" });
     }
 
@@ -268,6 +289,7 @@ router.patch("/:id/pay", protect, async (req, res) => {
       status: "paid",
       notes: `Direct payment for expense: ${expense.title}`,
       referenceInvoice: expense._id.toString(),
+      center: expense.center || req.user.center || undefined,
     });
 
     res.json({

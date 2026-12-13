@@ -281,6 +281,7 @@ const Sidebar = ({ isCollapsed, toggleSidebar, mobileOpen, closeMobile }) => {
     { icon: <GraduationCap size={22} />, label: "Students", path: "/dashboard/students" },
     { icon: <FileText size={22} />, label: "Admission Mgmt", path: "/dashboard/admissions" },
     { icon: <CalendarCheck size={22} />, label: "Attendance", path: "/dashboard/attendance" },
+    { icon: <UserCheck size={22} />, label: "Leave Requests", path: "/dashboard/leave-request" },
     { icon: <Receipt size={22} />, label: "Fees Collection", path: "/dashboard/fees-collection" },
     {
       icon: <CreditCard size={22} />,
@@ -299,6 +300,8 @@ const Sidebar = ({ isCollapsed, toggleSidebar, mobileOpen, closeMobile }) => {
   const centerHrItems = [
     { icon: <LayoutDashboard size={22} />, label: "Dashboard", path: "/dashboard" },
     { icon: <Users size={22} />, label: "Employee Management", path: "/dashboard/hr" },
+    { icon: <CalendarCheck size={22} />, label: "Attendance", path: "/dashboard/attendance" },
+    { icon: <UserCheck size={22} />, label: "Leave Requests", path: "/dashboard/leave-request" },
     { icon: <Megaphone size={22} />, label: "Announcements", path: "/dashboard/announcements" },
     { icon: <MessageSquare size={22} />, label: "Discussion Forum", path: "/dashboard/forum" },
     { icon: <ListTodo size={22} />, label: "Reminders", path: "/dashboard/reminders" },
@@ -307,7 +310,6 @@ const Sidebar = ({ isCollapsed, toggleSidebar, mobileOpen, closeMobile }) => {
   const centerFinanceItems = [
     { icon: <LayoutDashboard size={22} />, label: "Dashboard", path: "/dashboard" },
     { icon: <GraduationCap size={22} />, label: "Students", path: "/dashboard/students" },
-    { icon: <FileText size={22} />, label: "Admission Mgmt", path: "/dashboard/admissions" },
     { icon: <Receipt size={22} />, label: "Fees Collection", path: "/dashboard/fees-collection" },
     {
       icon: <CreditCard size={22} />,
@@ -317,6 +319,9 @@ const Sidebar = ({ isCollapsed, toggleSidebar, mobileOpen, closeMobile }) => {
         { label: "Outward", path: "/dashboard/payments/outward" }
       ]
     },
+    { icon: <DollarSign size={22} />, label: "Salary & Payroll", path: "/dashboard/payments/outward" },
+    { icon: <Receipt size={22} />, label: "Expenses", path: "/dashboard/expenses" },
+    { icon: <FileText size={22} />, label: "Admission Mgmt", path: "/dashboard/admissions" },
     { icon: <Megaphone size={22} />, label: "Announcements", path: "/dashboard/announcements" },
     { icon: <MessageSquare size={22} />, label: "Discussion Forum", path: "/dashboard/forum" },
     { icon: <ListTodo size={22} />, label: "Reminders", path: "/dashboard/reminders" },

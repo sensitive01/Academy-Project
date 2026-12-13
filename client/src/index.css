@@ -18,6 +18,70 @@ input[type=number] {
     -moz-appearance: textfield;
 }
 
+/* ==========================================================================
+   GLOBAL FORM CONTROL FOCUS STYLING (SINGLE RED FOCUS ACCENT)
+   Fixes the double-color (black/gray + red) border/outline issue on textboxes.
+   Guarantees clean, pure red focus styling across the entire project.
+   ========================================================================== */
+
+/* 1. Eliminate native browser focus outline on all inputs, selects, textareas, and buttons */
+input,
+textarea,
+select,
+button {
+    outline: none !important;
+}
+
+input:focus,
+input:focus-visible,
+textarea:focus,
+textarea:focus-visible,
+select:focus,
+select:focus-visible,
+button:focus,
+button:focus-visible {
+    outline: none !important;
+    outline-offset: 0 !important;
+}
+
+/* 2. Ensure all text/number/date/search/selection form fields always have a standard 1px border */
+input:not([type="checkbox"]):not([type="radio"]):not([type="submit"]):not([type="button"]):not([type="reset"]):not([type="file"]):not([type="range"]):not([type="color"]):not([type="hidden"]),
+textarea,
+select {
+    border-width: 1px;
+    border-style: solid;
+}
+
+/* 3. When focused, show a clean, crisp, thin 1px red line (matching reference):
+      - Remove native browser outline completely
+      - Guarantee exactly 1px solid brand red (#ef4444) border
+      - Suppress all thick rings, shadows, and extra widths so thickness remains 1px */
+input:not([type="checkbox"]):not([type="radio"]):not([type="submit"]):not([type="button"]):not([type="reset"]):not([type="file"]):not([type="range"]):not([type="color"]):not([type="hidden"]):focus,
+input:not([type="checkbox"]):not([type="radio"]):not([type="submit"]):not([type="button"]):not([type="reset"]):not([type="file"]):not([type="range"]):not([type="color"]):not([type="hidden"]):focus-visible,
+textarea:focus,
+textarea:focus-visible,
+select:focus,
+select:focus-visible {
+    outline: none !important;
+    border-width: 1px !important;
+    border-style: solid !important;
+    border-color: #ef4444 !important;
+    --tw-border-opacity: 1 !important;
+    --tw-ring-shadow: 0 0 #0000 !important;
+    --tw-ring-offset-shadow: 0 0 #0000 !important;
+    box-shadow: none !important;
+}
+
+/* 4. React-Select controls */
+.react-select__control--is-focused {
+    border-color: #ef4444 !important;
+    box-shadow: none !important;
+    outline: none !important;
+}
+.react-select__control:hover {
+    border-color: #f87171 !important;
+}
+
 /* Custom Utilities for Academic feel */
 .text-brand-900 {
     color: #7f1d1d;

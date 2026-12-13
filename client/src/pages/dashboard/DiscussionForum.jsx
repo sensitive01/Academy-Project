@@ -200,11 +200,11 @@ const DiscussionForum = () => {
       {/* CONTROLS */}
       <div className="flex flex-col md:flex-row justify-between items-center gap-6">
         <div className="relative flex flex-col w-full md:w-96 group">
-          <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-violet-600 transition-colors" size={18} />
+          <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-brand-600 transition-colors" size={18} />
           <input
             type="text"
             placeholder="Search discussions..."
-            className="w-full pl-11 pr-4 py-3.5 bg-white border border-slate-200 rounded-2xl focus:outline-none focus:ring-4 focus:ring-violet-600/10 focus:border-violet-600 transition-all shadow-sm text-sm font-semibold text-slate-800"
+            className="w-full pl-11 pr-4 py-3.5 bg-white border border-slate-200 rounded-2xl focus:outline-none focus:border-brand-500 transition-all shadow-sm text-sm font-semibold text-slate-800"
             value={search}
             onChange={(e) => {
               setSearch(e.target.value);
@@ -391,7 +391,7 @@ const DiscussionForum = () => {
                     <input
                       type="text"
                       placeholder="Write a reply..."
-                      className="flex-1 bg-white border border-slate-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-4 focus:ring-violet-600/10 focus:border-violet-600 transition-all font-medium"
+                      className="flex-1 bg-white border border-slate-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:border-brand-500 transition-all font-medium"
                       value={replyContent[post._id] || ""}
                       onChange={(e) =>
                         setReplyContent((prev) => ({
@@ -472,7 +472,7 @@ const DiscussionForum = () => {
                 </label>
                 <textarea
                   rows="5"
-                  className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-4 focus:ring-violet-600/10 focus:border-violet-600 transition-all font-medium text-slate-800 placeholder:text-slate-400 resize-none"
+                  className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-brand-500 transition-all font-medium text-slate-800 placeholder:text-slate-400 resize-none"
                   placeholder="What's on your mind? Ask a question or share insights..."
                   value={content}
                   onChange={(e) => setContent(e.target.value)}

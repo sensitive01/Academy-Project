@@ -4,6 +4,8 @@ const mongoose = require("mongoose");
 const Attendance = require("../models/Attendance");
 const Leave = require("../models/Leave");
 const User = require("../models/User");
+const Employee = require("../models/Employee");
+const Student = require("../models/Student");
 const { protect } = require("../middleware/authMiddleware");
 
 // ============================
@@ -11,7 +13,7 @@ const { protect } = require("../middleware/authMiddleware");
 // ============================
 router.post("/admin-add", protect, async (req, res) => {
   try {
-    if (req.user.role !== "admin" && req.user.role !== "hr" && req.user.role !== "center") {
+    if (!["admin", "hr", "center", "center-hr"].includes(req.user.role?.toLowerCase())) {
       return res.status(403).json({ message: "Not authorized to manually add attendance" });
     }
 
@@ -225,7 +227,18 @@ router.get("/", protect, async (req, res) => {
   try {
     let query = {};
 
-    if (req.user.role !== "admin" && req.user.role !== "employee") {
+    if (["center", "center-hr"].includes(req.user.role?.toLowerCase()) && req.user.center) {
+      const [centerEmployees, centerStudents] = await Promise.all([
+        Employee.find({ center: req.user.center }).select("user"),
+        Student.find({ center: req.user.center }).select("user")
+      ]);
+      const userIds = [
+        ...centerEmployees.map(e => e.user).filter(Boolean),
+        ...centerStudents.map(s => s.user).filter(Boolean),
+        req.user._id
+      ];
+      query.userId = { $in: userIds };
+    } else if (req.user.role !== "admin" && req.user.role !== "employee") {
       query.userId = req.user._id;
     }
 
@@ -419,7 +432,7 @@ router.get("/payroll-summary/:userId", protect, async (req, res) => {
 // ============================
 router.post("/bulk", protect, async (req, res) => {
   try {
-    if (req.user.role !== "admin" && req.user.role !== "hr" && req.user.role !== "center") {
+    if (!["admin", "hr", "center", "center-hr"].includes(req.user.role?.toLowerCase())) {
       return res.status(403).json({ message: "Not authorized to bulk add attendance" });
     }
 

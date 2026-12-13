@@ -24,7 +24,7 @@ router.get("/", protect, async (req, res) => {
       revenueQuery.createdAt = { $gte: startDate, $lte: endDate };
     }
 
-    if (req.user.role === "center") {
+    if (["center", "center-hr", "center-finance"].includes(req.user.role?.toLowerCase()) && req.user.center) {
       studentQuery.center = req.user.center;
     } else if (req.user.role === "coach") {
       // Find courses assigned to this coach
@@ -64,7 +64,7 @@ router.get("/", protect, async (req, res) => {
     }
 
     // Total revenue
-    if (req.user.role === "center") {
+    if (["center", "center-hr", "center-finance"].includes(req.user.role?.toLowerCase()) && req.user.center) {
       const studentIds = students.map(s => s._id);
       revenueQuery.student = { $in: studentIds };
     }
@@ -94,7 +94,7 @@ router.get("/recent-students", protect, async (req, res) => {
       const endDate = new Date(y, m, 0, 23, 59, 59, 999);
       query.createdAt = { $gte: startDate, $lte: endDate };
     }
-    if (req.user.role === "center") {
+    if (["center", "center-hr", "center-finance"].includes(req.user.role?.toLowerCase()) && req.user.center) {
       query.center = req.user.center;
     } else if (req.user.role === "coach") {
       const coachCourses = await Course.find({ instructor: req.user._id });
@@ -123,7 +123,7 @@ router.get("/recent-enrollments", protect, async (req, res) => {
       const endDate = new Date(y, m, 0, 23, 59, 59, 999);
       query.createdAt = { $gte: startDate, $lte: endDate };
     }
-    if (req.user.role === "center") {
+    if (["center", "center-hr", "center-finance"].includes(req.user.role?.toLowerCase()) && req.user.center) {
       const centerStudents = await Student.find({ center: req.user.center }).select("_id");
       const studentIds = centerStudents.map(s => s._id);
       query.student = { $in: studentIds };

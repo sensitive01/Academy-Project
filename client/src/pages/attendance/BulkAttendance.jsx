@@ -877,17 +877,17 @@ const BulkAttendance = () => {
                <div className="flex flex-wrap justify-center gap-6 mb-10">
                  <div className="flex flex-col">
                    <label className="text-sm font-bold text-slate-600 mb-2 uppercase tracking-widest">Start Date</label>
-                   <input type="date" className="px-5 py-3 bg-slate-50 border border-slate-200 rounded-2xl font-semibold text-slate-700 focus:ring-4 focus:ring-indigo-500/10 focus:border-indigo-500 outline-none transition-all shadow-sm" value={dateRange.startDate} onChange={e => setDateRange({...dateRange, startDate: e.target.value})} />
+                   <input type="date" className="px-5 py-3 bg-slate-50 border border-slate-200 rounded-2xl font-semibold text-slate-700 focus:outline-none focus:border-brand-500 outline-none transition-all shadow-sm" value={dateRange.startDate} onChange={e => setDateRange({...dateRange, startDate: e.target.value})} />
                  </div>
                  <div className="flex flex-col">
                    <label className="text-sm font-bold text-slate-600 mb-2 uppercase tracking-widest">End Date</label>
-                   <input type="date" className="px-5 py-3 bg-slate-50 border border-slate-200 rounded-2xl font-semibold text-slate-700 focus:ring-4 focus:ring-indigo-500/10 focus:border-indigo-500 outline-none transition-all shadow-sm" value={dateRange.endDate} onChange={e => setDateRange({...dateRange, endDate: e.target.value})} />
+                   <input type="date" className="px-5 py-3 bg-slate-50 border border-slate-200 rounded-2xl font-semibold text-slate-700 focus:outline-none focus:border-brand-500 outline-none transition-all shadow-sm" value={dateRange.endDate} onChange={e => setDateRange({...dateRange, endDate: e.target.value})} />
                  </div>
                </div>
                
                {exportType !== "intern" ? (
                  <label className="flex items-center gap-3 mt-4 cursor-pointer mb-6">
-                   <input type="checkbox" checked={includeEmpty} onChange={e => setIncludeEmpty(e.target.checked)} className="w-5 h-5 text-indigo-600 rounded border-slate-300 focus:ring-indigo-500 cursor-pointer" />
+                   <input type="checkbox" checked={includeEmpty} onChange={e => setIncludeEmpty(e.target.checked)} className="w-5 h-5 text-brand-600 rounded border-slate-300 focus:ring-brand-500 cursor-pointer" />
                    <span className="text-sm font-bold text-slate-600 select-none">Include empty rows for missing attendance (Template mode)</span>
                  </label>
                ) : (
@@ -981,7 +981,7 @@ const BulkAttendance = () => {
                              <td className="px-6 py-4 font-bold text-slate-800">{row.name}</td>
                              <td className="px-6 py-4 font-semibold text-slate-600">{row.totalDays}</td>
                              <td className="px-6 py-4">
-                               <input type="number" min="0" max={row.totalDays} disabled={!row.isEditing} className={`px-4 py-2 border border-slate-200 rounded-xl w-32 font-semibold focus:ring-2 focus:ring-indigo-500 outline-none transition-shadow ${!row.isEditing ? "bg-slate-50 text-slate-400 cursor-not-allowed" : "bg-white"}`} value={row.present} onChange={e => updatePreviewRow(row.id, "present", e.target.value)} />
+                               <input type="number" min="0" max={row.totalDays} disabled={!row.isEditing} className={`px-4 py-2 border border-slate-200 rounded-xl w-32 font-semibold focus:outline-none focus:border-brand-500 transition-shadow ${!row.isEditing ? "bg-slate-50 text-slate-400 cursor-not-allowed" : "bg-white"}`} value={row.present} onChange={e => updatePreviewRow(row.id, "present", e.target.value)} />
                              </td>
                              <td className="px-6 py-4 font-semibold text-slate-600">{row.absent}</td>
                              <td className="px-6 py-4 text-center">
@@ -1038,7 +1038,7 @@ const BulkAttendance = () => {
                                  status === "New" ? "bg-green-50 text-green-700 border-green-300 focus:ring-green-500" :
                                  status === "Edited" ? "bg-amber-50 text-amber-700 border-amber-300 focus:ring-amber-500" :
                                  status === "Deleted" ? "bg-red-50 text-red-700 border-red-300 focus:ring-red-500" :
-                                 "bg-white text-slate-700 border-slate-200 focus:ring-indigo-500";
+                                 "bg-white text-slate-700 border-slate-200 focus:ring-brand-500 focus:border-brand-500";
                                
                                return (
                                  <React.Fragment key={dateStr}>

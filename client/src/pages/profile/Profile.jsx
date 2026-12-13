@@ -588,13 +588,13 @@ const Profile = () => {
                             <InputCard label="Joined On" value={employeeProfile.joiningDate?.substring(0,10)} isEditing={isEditingPersonal} onChange={(e)=>updateEmployeeField("joiningDate", e.target.value)} type="date" />
                             <InputCard label="Assigned Gender" value={employeeProfile.gender} onChange={(e)=>updateEmployeeField("gender", e.target.value)} isEditing={isEditingPersonal} />
                             
-                            <div className="flex flex-col gap-1.5 focus-within:text-indigo-600 transition-colors">
+                            <div className="flex flex-col gap-1.5 focus-within:text-brand-600 transition-colors">
                                 <label className="text-[11px] font-bold text-gray-500 uppercase tracking-wider">Assigned Center</label>
                                 {isEditingPersonal ? (
                                     <select 
                                         value={employeeProfile.center?._id || employeeProfile.center || ""}
                                         onChange={(e) => updateEmployeeField("center", e.target.value)}
-                                        className="w-full px-3.5 py-2 hover:border-gray-400 bg-white border border-gray-300 rounded-lg focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 transition-all outline-none text-gray-800 text-sm shadow-sm"
+                                        className="w-full px-3.5 py-2 hover:border-gray-400 bg-white border border-gray-300 rounded-lg focus:outline-none focus:border-brand-500 transition-all text-gray-800 text-sm shadow-sm"
                                     >
                                         <option value="">Select Center</option>
                                         {centers.map(c => <option key={c._id} value={c._id}>{c.name}</option>)}
@@ -807,7 +807,7 @@ const SectionCard = ({ title, icon, children }) => (
 );
 
 const InputCard = ({ label, value, onChange, isEditing, type = "text", name, action }) => (
-    <div className="flex flex-col gap-1.5 focus-within:text-indigo-600 transition-colors">
+    <div className="flex flex-col gap-1.5 focus-within:text-brand-600 transition-colors">
         <label className="text-[11px] font-bold text-gray-500 uppercase tracking-wider">{label}</label>
         {isEditing ? (
             <div className="relative flex items-center">
@@ -816,7 +816,7 @@ const InputCard = ({ label, value, onChange, isEditing, type = "text", name, act
                     name={name}
                     value={value || ""}
                     onChange={onChange}
-                    className={`w-full px-3.5 py-2 hover:border-gray-400 bg-white border border-gray-300 rounded-lg focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 transition-all outline-none text-gray-800 text-sm shadow-sm ${action ? "pr-20" : ""}`}
+                    className={`w-full px-3.5 py-2 hover:border-gray-400 bg-white border border-gray-300 rounded-lg focus:outline-none focus:border-brand-500 transition-all text-gray-800 text-sm shadow-sm ${action ? "pr-20" : ""}`}
                 />
                 {action && (
                     <div className="absolute right-1.5">
@@ -888,13 +888,13 @@ const StudentFormContent = ({ data, isEditing, activeTab, handlers, centers, pro
                     <InputCard label="Marital Status" value={data.maritalStatus} onChange={(e)=>updateField("maritalStatus", e.target.value)} isEditing={isEditing} />
                     <InputCard label="English Fluency" value={data.englishFluency} onChange={(e)=>updateField("englishFluency", e.target.value)} isEditing={isEditing} />
                     
-                    <div className="flex flex-col gap-1.5 focus-within:text-indigo-600 transition-colors">
+                    <div className="flex flex-col gap-1.5 focus-within:text-brand-600 transition-colors">
                         <label className="text-[11px] font-bold text-gray-500 uppercase tracking-wider">Assigned Center</label>
                         {isEditing ? (
                             <select 
                                 value={data.center?._id || data.center || ""}
                                 onChange={(e) => updateField("center", e.target.value)}
-                                className="w-full px-3.5 py-2 hover:border-gray-400 bg-white border border-gray-300 rounded-lg focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 transition-all outline-none text-gray-800 text-sm shadow-sm"
+                                className="w-full px-3.5 py-2 hover:border-gray-400 bg-white border border-gray-300 rounded-lg focus:outline-none focus:border-brand-500 transition-all text-gray-800 text-sm shadow-sm"
                             >
                                 <option value="">Select Center</option>
                                 {centers.map(c => <option key={c._id} value={c._id}>{c.name}</option>)}

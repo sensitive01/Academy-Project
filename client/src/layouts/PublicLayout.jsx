@@ -514,8 +514,8 @@ const PublicLayout = () => {
                     New
                   </span>
                   <span className="text-[11px] md:text-sm whitespace-nowrap">
-                    <span className="md:hidden">Results</span>
-                    <span className="hidden md:inline">Exam Results Published Here</span>
+                    <span className="md:hidden">Hall Tickets &amp; Results</span>
+                    <span className="hidden md:inline">Hall Tickets &amp; Results</span>
                   </span>
                 </Link>
 

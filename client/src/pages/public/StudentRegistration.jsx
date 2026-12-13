@@ -1310,7 +1310,7 @@ const FormInput = ({ label, className = "", ...props }) => (
     {label && <label className="text-xs font-black tracking-widest text-slate-700 ml-1 group-focus-within:text-brand-700 transition-colors">{label}</label>}
     <input
       {...props}
-      className={`w-full px-3.5 py-2.5 bg-white border border-slate-300 rounded-xl outline-none transition-all text-xs font-bold text-slate-900 placeholder:text-slate-400 focus:bg-white focus:border-brand-700 focus:ring-2 focus:ring-brand-700/10 shadow-sm ${className}`}
+      className={`w-full px-3.5 py-2.5 bg-white border border-slate-300 rounded-xl outline-none transition-all text-xs font-bold text-slate-900 placeholder:text-slate-400 focus:bg-white focus:border-brand-500 shadow-sm ${className}`}
     />
   </div>
 );
@@ -1320,7 +1320,7 @@ const SelectBox = ({ label, options, isObjectOptions, className = "", defaultOpt
     {label && <label className="text-xs font-black tracking-widest text-slate-700 ml-1 group-focus-within:text-brand-700 transition-colors">{label}</label>}
     <select
       {...props}
-      className={`w-full px-3.5 py-2.5 bg-white border border-slate-300 rounded-xl outline-none transition-all text-xs font-bold text-slate-900 appearance-none cursor-pointer focus:bg-white focus:border-brand-700 focus:ring-2 focus:ring-brand-700/10 shadow-sm disabled:bg-slate-100 disabled:text-slate-500 ${className}`}
+      className={`w-full px-3.5 py-2.5 bg-white border border-slate-300 rounded-xl outline-none transition-all text-xs font-bold text-slate-900 appearance-none cursor-pointer focus:bg-white focus:border-brand-500 shadow-sm disabled:bg-slate-100 disabled:text-slate-500 ${className}`}
     >
       <option value="">{defaultOption}</option>
       {options.map((opt, i) => (

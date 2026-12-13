@@ -110,6 +110,7 @@ const ExamManagement = () => {
   const [selectedHallTicketExam, setSelectedHallTicketExam] = useState("");
   const [isGenerateMode, setIsGenerateMode] = useState(false);
   const [selectedHallTicketStudents, setSelectedHallTicketStudents] = useState([]);
+  const [selectedHallTicketTemplate, setSelectedHallTicketTemplate] = useState("rg_modern");
   const [hallTickets, setHallTickets] = useState([]);
   const [showGenerateView, setShowGenerateView] = useState(false);
   const [deleteHallTicketConfirm, setDeleteHallTicketConfirm] = useState({ isOpen: false, id: null });
@@ -1418,6 +1419,7 @@ const ExamManagement = () => {
             onClick={() => {
               setSelectedHallTicketStudents(row.students || []);
               setSelectedHallTicketExam(row.exam?._id || "");
+              setSelectedHallTicketTemplate(row.template || "rg_modern");
               setShowHallTicketModal(true);
             }}
             className="p-2 text-blue-600 hover:bg-blue-50 rounded-lg transition-colors flex items-center gap-1 whitespace-nowrap"
@@ -1460,6 +1462,7 @@ const ExamManagement = () => {
           onClick={() => {
             setSelectedHallTicketStudents([row]);
             setSelectedHallTicketExam(viewingBatch?.exam?._id || "");
+            setSelectedHallTicketTemplate(viewingBatch?.template || "rg_modern");
             setShowHallTicketModal(true);
           }}
           className="p-2 text-indigo-600 hover:bg-indigo-50 rounded-lg transition-colors flex items-center justify-center gap-1 font-semibold text-xs w-full"
@@ -1471,24 +1474,15 @@ const ExamManagement = () => {
     }
   ];
 
-  const handleConfirmGeneration = async () => {
-    try {
-      const selectedStudentIds = selectedHallTicketStudents.map(s => s._id);
-      await api.post("/hall-tickets", {
-        exam: selectedHallTicketExam,
-        students: selectedStudentIds
-      });
-      toast.success("Hall Tickets generated and saved successfully!");
-      fetchData(); // Refresh the hallTickets list
-      setShowGenerateView(false);
-      setIsGenerateMode(false);
-
-      // We don't clear selectedHallTicketStudents here because the modal needs it to display the generated tickets.
-      // It will be overwritten next time they view or generate.
-      setShowHallTicketModal(true);
-    } catch (error) {
-      toast.error(error.response?.data?.message || "Failed to save Hall Tickets");
-    }
+  const handleConfirmGeneration = () => {
+    setTemplateSelectionTarget({
+      type: 'hall-ticket',
+      data: {
+        examId: selectedHallTicketExam,
+        students: selectedHallTicketStudents
+      },
+      selectedTemplateId: selectedHallTicketTemplate || 'rg_modern'
+    });
   };
 
   const confirmDeleteHallTicket = async () => {
@@ -1705,7 +1699,23 @@ const ExamManagement = () => {
 
     try {
       setIsSaving(true);
-      if (templateSelectionTarget.type === 'bulk') {
+      if (templateSelectionTarget.type === 'hall-ticket') {
+        const { examId, students: targetStudents } = templateSelectionTarget.data;
+        const selectedStudentIds = targetStudents.map(s => s._id);
+        await api.post("/hall-tickets", {
+          exam: examId,
+          students: selectedStudentIds,
+          template: templateId
+        });
+        toast.success("Hall Tickets generated and saved successfully!");
+        fetchData();
+        setSelectedHallTicketTemplate(templateId);
+        setTemplateSelectionTarget(null);
+        setShowGenerateView(false);
+        setIsGenerateMode(false);
+        setShowHallTicketModal(true);
+        return;
+      } else if (templateSelectionTarget.type === 'bulk') {
         const bulkData = templateSelectionTarget.data;
         setTemplateSelectionTarget(null);
         await processBulkUpload(bulkData, templateId);
@@ -1798,7 +1808,11 @@ const ExamManagement = () => {
   };
 
   const handleTemplatePreview = (templateId) => {
-    if (templateSelectionTarget?.type === 'bulk') {
+    if (templateSelectionTarget?.type === 'hall-ticket') {
+      setSelectedHallTicketTemplate(templateId);
+      setShowHallTicketModal(true);
+      return;
+    } else if (templateSelectionTarget?.type === 'bulk') {
       const firstRow = templateSelectionTarget.data[0];
       if (firstRow) handlePreviewRow(firstRow, templateId);
     } else if (templateSelectionTarget?.type === 'bulk-edit') {
@@ -1861,10 +1875,17 @@ const ExamManagement = () => {
   };
 
   if (templateSelectionTarget) {
+    const activeTemplatesList = templateSelectionTarget.type === 'hall-ticket'
+      ? [
+          { id: 'rg_modern', name: 'RG MODERN COMMUNITY COLLEGE' },
+          { id: 'bglrgm', name: 'BGLRGM Institute Of Vocational Education Training (OPC) Private Limited' }
+        ]
+      : templates;
+
     return (
       <div className="p-6 max-w-7xl mx-auto">
         <TemplateSelector
-          templates={templates}
+          templates={activeTemplatesList}
           selectedTemplate={templateSelectionTarget.selectedTemplateId || templateSelectionTarget.data.template || "rg_modern"}
           onSelect={(id) => setTemplateSelectionTarget({ ...templateSelectionTarget, selectedTemplateId: id })}
           onPreview={handleTemplatePreview}
@@ -1872,11 +1893,20 @@ const ExamManagement = () => {
           onBack={() => {
             if (templateSelectionTarget.type === 'bulk') setShowBulkUploadPreviewModal(true);
             else if (templateSelectionTarget.type === 'bulk-edit') setShowBulkEditModal(true);
-            else setShowMarkModal(true);
+            else if (templateSelectionTarget.type !== 'hall-ticket') setShowMarkModal(true);
             setTemplateSelectionTarget(null);
           }}
           isSaving={isSaving}
         />
+
+        {showHallTicketModal && (
+          <HallTicketModal
+            students={selectedHallTicketStudents}
+            exam={exams.find(e => String(e._id) === String(selectedHallTicketExam))}
+            template={selectedHallTicketTemplate}
+            onClose={() => setShowHallTicketModal(false)}
+          />
+        )}
 
         {showMarksheetModal && selectedGroupData && (
           <MarksheetModal
@@ -2842,6 +2872,7 @@ const ExamManagement = () => {
         <HallTicketModal
           students={selectedHallTicketStudents}
           exam={exams.find(e => String(e._id) === String(selectedHallTicketExam))}
+          template={selectedHallTicketTemplate}
           onClose={() => setShowHallTicketModal(false)}
         />
       )}

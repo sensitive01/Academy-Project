@@ -42,6 +42,21 @@ router.get("/", async (req, res) => {
 });
 
 //////////////////////////////////////////////////////
+// GET SINGLE CENTER
+//////////////////////////////////////////////////////
+router.get("/:id", async (req, res) => {
+  try {
+    const center = await Center.findById(req.params.id).lean();
+    if (!center) {
+      return res.status(404).json({ message: "Center not found" });
+    }
+    res.json(center);
+  } catch (err) {
+    res.status(500).json({ message: err.message });
+  }
+});
+
+//////////////////////////////////////////////////////
 // UPDATE CENTER
 //////////////////////////////////////////////////////
 router.put("/:id", protect, async (req, res) => {

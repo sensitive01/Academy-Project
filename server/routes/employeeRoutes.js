@@ -139,7 +139,7 @@ router.post(
         department,
         designation,
         employmentType,
-        center: (req.user.role === 'center' || req.user.role === 'hr') ? req.user.center : (center || null),
+        center: (['center', 'center-hr'].includes(req.user.role?.toLowerCase()) && req.user.center) ? req.user.center : (center || null),
         leaveBalances: {
           privilegedLeave: Number(privilegedLeave) || 0,
           sickLeave: Number(sickLeave) || 0,
@@ -225,7 +225,7 @@ router.post(
 router.get("/", protect, async (req, res) => {
   try {
     let query = {};
-    if (req.user.role === "center") {
+    if (["center", "center-hr"].includes(req.user.role?.toLowerCase()) && req.user.center) {
       query.center = req.user.center;
     }
     const employees = await Employee.find(query)
@@ -406,13 +406,13 @@ router.put(
       //////////////////////////////////////////////////////
       // UPDATE EMPLOYEE DATA
       //////////////////////////////////////////////////////
-      if (firstName) employee.firstName = firstName;
-      if (lastName) employee.lastName = lastName;
-      if (phone) employee.phone = phone;
-      if (dob) employee.dob = dob;
-      if (gender) employee.gender = gender;
-      if (employeeId) employee.employeeId = employeeId;
-      if (joiningDate) employee.joiningDate = joiningDate;
+      if (firstName !== undefined) employee.firstName = firstName;
+      if (lastName !== undefined) employee.lastName = lastName;
+      if (phone !== undefined) employee.phone = phone;
+      if (dob !== undefined) employee.dob = dob ? new Date(dob) : null;
+      if (gender !== undefined) employee.gender = gender;
+      if (employeeId !== undefined) employee.employeeId = employeeId;
+      if (joiningDate !== undefined) employee.joiningDate = joiningDate ? new Date(joiningDate) : null;
 
       if (branches) employee.branches = JSON.parse(branches);
       if (departments) employee.departments = JSON.parse(departments);
@@ -425,29 +425,42 @@ router.put(
       if (req.body.bankDetails) employee.bankDetails = JSON.parse(req.body.bankDetails);
       if (req.body.attendanceDetails) employee.attendanceDetails = JSON.parse(req.body.attendanceDetails);
       if (req.body.salaryDetails) employee.salaryDetails = JSON.parse(req.body.salaryDetails);
-      if (req.body.leaveDetails) employee.leaveDetails = JSON.parse(req.body.leaveDetails);
+      if (req.body.leaveDetails) {
+        const parsedLeaveDetails = JSON.parse(req.body.leaveDetails);
+        employee.leaveDetails = parsedLeaveDetails;
+
+        // Keep legacy leaveBalances in sync for backward compatibility
+        if (!employee.leaveBalances) employee.leaveBalances = {};
+        const policies = parsedLeaveDetails.leavePolicy || [];
+        const pPol = policies.find(p => (p.leaveType || "").toLowerCase().includes("privileged"));
+        const sPol = policies.find(p => (p.leaveType || "").toLowerCase().includes("sick"));
+        const cPol = policies.find(p => (p.leaveType || "").toLowerCase().includes("casual"));
+        if (pPol) employee.leaveBalances.privilegedLeave = Number(pPol.allowedLeaves) || 0;
+        if (sPol) employee.leaveBalances.sickLeave = Number(sPol.allowedLeaves) || 0;
+        if (cPol) employee.leaveBalances.casualLeave = Number(cPol.allowedLeaves) || 0;
+      }
       if (req.body.penaltyDetails) employee.penaltyDetails = JSON.parse(req.body.penaltyDetails);
 
       if (department) employee.department = department;
       if (designation) employee.designation = designation;
       if (employmentType) employee.employmentType = employmentType;
 
-      if (maritalStatus) employee.maritalStatus = maritalStatus;
-      if (bloodGroup) employee.bloodGroup = bloodGroup;
-      if (guardianName) employee.guardianName = guardianName;
-      if (emergencyContactName) employee.emergencyContactName = emergencyContactName;
-      if (emergencyContactMobile) employee.emergencyContactMobile = emergencyContactMobile;
-      if (emergencyContactRelationship) employee.emergencyContactRelationship = emergencyContactRelationship;
-      if (emergencyContactAddress) employee.emergencyContactAddress = emergencyContactAddress;
+      if (maritalStatus !== undefined) employee.maritalStatus = maritalStatus;
+      if (bloodGroup !== undefined) employee.bloodGroup = bloodGroup;
+      if (guardianName !== undefined) employee.guardianName = guardianName;
+      if (emergencyContactName !== undefined) employee.emergencyContactName = emergencyContactName;
+      if (emergencyContactMobile !== undefined) employee.emergencyContactMobile = emergencyContactMobile;
+      if (emergencyContactRelationship !== undefined) employee.emergencyContactRelationship = emergencyContactRelationship;
+      if (emergencyContactAddress !== undefined) employee.emergencyContactAddress = emergencyContactAddress;
       
-      if (aadhaar) employee.aadhaar = aadhaar;
-      if (pan) employee.pan = pan;
-      if (drivingLicense) employee.drivingLicense = drivingLicense;
-      if (voterId) employee.voterId = voterId;
-      if (uan) employee.uan = uan;
+      if (aadhaar !== undefined) employee.aadhaar = aadhaar;
+      if (pan !== undefined) employee.pan = pan;
+      if (drivingLicense !== undefined) employee.drivingLicense = drivingLicense;
+      if (voterId !== undefined) employee.voterId = voterId;
+      if (uan !== undefined) employee.uan = uan;
 
-      if (currentAddress) employee.currentAddress = currentAddress;
-      if (permanentAddress) employee.permanentAddress = permanentAddress;
+      if (currentAddress !== undefined) employee.currentAddress = currentAddress;
+      if (permanentAddress !== undefined) employee.permanentAddress = permanentAddress;
 
       //////////////////////////////////////////////////////
       // SHIFT UPDATE

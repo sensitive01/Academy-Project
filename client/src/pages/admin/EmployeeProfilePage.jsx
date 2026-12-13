@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { ArrowLeft, Briefcase, DollarSign, FileText, User, Plus, X, ShieldCheck, AlertCircle, ChevronRight, CheckCircle, Landmark, Clock, MapPin, QrCode, ScanFace, Smartphone, Fingerprint, MinusCircle, PlusCircle, ChevronDown, Check, Calendar, Trash2, AlertTriangle } from "lucide-react";
+import { ArrowLeft, Briefcase, DollarSign, FileText, User, Plus, X, ShieldCheck, AlertCircle, ChevronRight, CheckCircle, Landmark, Clock, MapPin, QrCode, ScanFace, Smartphone, Fingerprint, MinusCircle, PlusCircle, ChevronDown, Check, Calendar, Trash2, AlertTriangle, Phone } from "lucide-react";
 import api from "../../services/api";
 import toast from "react-hot-toast";
 
@@ -78,6 +78,9 @@ const EmployeeProfilePage = ({ employee, onBack, onUpdate, centers, roles, depar
   const [showCustomShiftInput, setShowCustomShiftInput] = useState(false);
   const [customShift, setCustomShift] = useState({name: '', startTime: '', endTime: ''});
   const [editingField, setEditingField] = useState(null);
+  const handleToggleField = (fieldName) => {
+    setEditingField((prev) => (prev === fieldName ? null : fieldName));
+  };
   const [saving, setSaving] = useState(false);
   const [centersList, setCentersList] = useState([]);
   const [departmentsList, setDepartmentsList] = useState([]);
@@ -158,8 +161,23 @@ const EmployeeProfilePage = ({ employee, onBack, onUpdate, centers, roles, depar
     companyGst: ""
   });
 
-  // Remaining Details Form Data
+  // Form Data
   const [formData, setFormData] = useState({
+    firstName: employee.firstName || "",
+    lastName: employee.lastName || "",
+    phone: employee.phone || "",
+    email: employee.user?.email || "",
+    dob: employee.dob ? new Date(employee.dob).toISOString().split("T")[0] : "",
+    gender: employee.gender || "male",
+    maritalStatus: employee.maritalStatus || "",
+    bloodGroup: employee.bloodGroup || "",
+    guardianName: employee.guardianName || "",
+    emergencyContactName: employee.emergencyContactName || "",
+    emergencyContactRelationship: employee.emergencyContactRelationship || "",
+    emergencyContactMobile: employee.emergencyContactMobile || "",
+    emergencyContactAddress: employee.emergencyContactAddress || "",
+    aadhaar: employee.aadhaar || "",
+    permanentAddress: employee.permanentAddress || "",
     center: employee.center?._id || employee.center || "",
     department: employee.department || "",
     employeeType: employee.employmentType || "full-time",
@@ -251,6 +269,38 @@ const EmployeeProfilePage = ({ employee, onBack, onUpdate, centers, roles, depar
     sickLeave: employee.leaveBalances?.sickLeave || 0,
     casualLeave: employee.leaveBalances?.casualLeave || 0,
   });
+
+  React.useEffect(() => {
+    if (employee) {
+      setFormData(prev => ({
+        ...prev,
+        firstName: employee.firstName || "",
+        lastName: employee.lastName || "",
+        phone: employee.phone || "",
+        email: employee.user?.email || "",
+        dob: employee.dob ? new Date(employee.dob).toISOString().split("T")[0] : "",
+        gender: employee.gender || "male",
+        maritalStatus: employee.maritalStatus || "",
+        bloodGroup: employee.bloodGroup || "",
+        guardianName: employee.guardianName || "",
+        emergencyContactName: employee.emergencyContactName || "",
+        emergencyContactRelationship: employee.emergencyContactRelationship || "",
+        emergencyContactMobile: employee.emergencyContactMobile || "",
+        emergencyContactAddress: employee.emergencyContactAddress || "",
+        aadhaar: employee.aadhaar || "",
+        pan: employee.pan || "",
+        drivingLicense: employee.drivingLicense || "",
+        voterId: employee.voterId || "",
+        uan: employee.uan || "",
+        currentAddress: employee.currentAddress || "",
+        permanentAddress: employee.permanentAddress || "",
+        center: employee.center?._id || employee.center || "",
+        department: employee.department || "",
+        employeeType: employee.employmentType || "full-time",
+        employeeId: employee.employeeId || "",
+      }));
+    }
+  }, [employee]);
 
   
   const [previewPic, setPreviewPic] = useState(employee.profilePic?.url || null);
@@ -563,53 +613,305 @@ const EmployeeProfilePage = ({ employee, onBack, onUpdate, centers, roles, depar
           <form onSubmit={handleSave} className="max-w-4xl space-y-8">
             {activeTab === "personal" && (
               <div className="space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-300">
-                <div className="space-y-4">
-                  <div className="flex items-center gap-3 pb-4 border-b border-slate-100">
-                    <div className="w-10 h-10 rounded-xl bg-blue-50 flex items-center justify-center text-blue-600"><User size={20} /></div>
+                {/* Header with Title and Update Details button */}
+                <div className="flex items-center justify-between pb-4 border-b border-slate-100">
+                  <div className="flex items-center gap-3">
+                    <div className="w-10 h-10 rounded-xl bg-blue-50 flex items-center justify-center text-blue-600">
+                      <User size={20} />
+                    </div>
                     <div>
                       <h3 className="text-lg font-bold text-slate-900">Basic Details</h3>
                       <p className="text-sm text-slate-500">Personal and contact information</p>
                     </div>
                   </div>
-                  <div className="grid grid-cols-2 md:grid-cols-3 gap-6 bg-slate-50 p-6 rounded-xl border border-slate-100">
-                    <div><span className="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">Full Name</span><span className="font-semibold text-slate-900">{employee.firstName} {employee.lastName}</span></div>
-                    <div><span className="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">Mobile</span><span className="font-semibold text-slate-900">{employee.phone || "-"}</span></div>
-                    <div><span className="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">Email</span><span className="font-semibold text-slate-900">{employee.user?.email || "-"}</span></div>
-                    <div><span className="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">DOB</span><span className="font-semibold text-slate-900">{employee.dob ? new Date(employee.dob).toLocaleDateString() : "-"}</span></div>
-                    <div><span className="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">Gender</span><span className="font-semibold text-slate-900 capitalize">{employee.gender || "-"}</span></div>
-                    <div><span className="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">Marital Status</span><span className="font-semibold text-slate-900 capitalize">{employee.maritalStatus || "-"}</span></div>
-                    <div><span className="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">Blood Group</span><span className="font-semibold text-slate-900">{employee.bloodGroup || "-"}</span></div>
-                    <div><span className="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">Guardian's Name</span><span className="font-semibold text-slate-900">{employee.guardianName || "-"}</span></div>
+                  <button
+                    disabled={saving}
+                    type="submit"
+                    className="px-6 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-sm font-bold shadow-sm transition-all disabled:opacity-50 flex items-center gap-2"
+                  >
+                    {saving ? "Saving..." : "Update Details"}
+                  </button>
+                </div>
+
+                {/* 1. Basic Details Grid */}
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-6 bg-slate-50 p-6 rounded-xl border border-slate-100">
+                  <div>
+                    <label className="block text-xs font-bold text-slate-700 mb-2">First Name <span className="text-red-500">*</span></label>
+                    <input
+                      type="text"
+                      name="firstName"
+                      value={formData.firstName}
+                      onChange={handleChange}
+                      placeholder="e.g. John"
+                      className="w-full px-4 py-2 border border-slate-200 rounded-lg text-sm bg-white focus:outline-none focus:border-brand-500 transition-all"
+                    />
                   </div>
-                  <h4 className="font-bold text-slate-700 text-sm mt-4">Emergency Contact</h4>
-                  <div className="grid grid-cols-2 gap-6 bg-red-50/50 p-4 rounded-xl border border-red-100/50">
-                    <div><span className="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">Name / Relationship</span><span className="font-semibold text-slate-900">{employee.emergencyContactName || "-"} ({employee.emergencyContactRelationship || "-"})</span></div>
-                    <div><span className="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">Mobile</span><span className="font-semibold text-slate-900">{employee.emergencyContactMobile || "-"}</span></div>
+
+                  <div>
+                    <label className="block text-xs font-bold text-slate-700 mb-2">Last Name</label>
+                    <input
+                      type="text"
+                      name="lastName"
+                      value={formData.lastName}
+                      onChange={handleChange}
+                      placeholder="e.g. Doe"
+                      className="w-full px-4 py-2 border border-slate-200 rounded-lg text-sm bg-white focus:outline-none focus:border-brand-500 transition-all"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-bold text-slate-700 mb-2">Mobile Number <span className="text-red-500">*</span></label>
+                    <input
+                      type="tel"
+                      name="phone"
+                      value={formData.phone}
+                      onChange={handleChange}
+                      placeholder="e.g. 9876543210"
+                      className="w-full px-4 py-2 border border-slate-200 rounded-lg text-sm bg-white focus:outline-none focus:border-brand-500 transition-all"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-bold text-slate-700 mb-2">Email Address <span className="text-red-500">*</span></label>
+                    <input
+                      type="email"
+                      name="email"
+                      value={formData.email}
+                      onChange={handleChange}
+                      placeholder="employee@example.com"
+                      className="w-full px-4 py-2 border border-slate-200 rounded-lg text-sm bg-white focus:outline-none focus:border-brand-500 transition-all"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-bold text-slate-700 mb-2">Date of Birth</label>
+                    <input
+                      type="date"
+                      name="dob"
+                      value={formData.dob}
+                      onChange={handleChange}
+                      className="w-full px-4 py-2 border border-slate-200 rounded-lg text-sm bg-white focus:outline-none focus:border-brand-500 transition-all"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-bold text-slate-700 mb-2">Gender</label>
+                    <select
+                      name="gender"
+                      value={formData.gender}
+                      onChange={handleChange}
+                      className="w-full px-4 py-2 border border-slate-200 rounded-lg text-sm bg-white focus:outline-none focus:border-brand-500 transition-all"
+                    >
+                      <option value="male">Male</option>
+                      <option value="female">Female</option>
+                      <option value="other">Other</option>
+                    </select>
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-bold text-slate-700 mb-2">Marital Status</label>
+                    <select
+                      name="maritalStatus"
+                      value={formData.maritalStatus}
+                      onChange={handleChange}
+                      className="w-full px-4 py-2 border border-slate-200 rounded-lg text-sm bg-white focus:outline-none focus:border-brand-500 transition-all"
+                    >
+                      <option value="">Select Status</option>
+                      <option value="Single">Single</option>
+                      <option value="Married">Married</option>
+                      <option value="Divorced">Divorced</option>
+                      <option value="Widowed">Widowed</option>
+                    </select>
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-bold text-slate-700 mb-2">Blood Group</label>
+                    <select
+                      name="bloodGroup"
+                      value={formData.bloodGroup}
+                      onChange={handleChange}
+                      className="w-full px-4 py-2 border border-slate-200 rounded-lg text-sm bg-white focus:outline-none focus:border-brand-500 transition-all"
+                    >
+                      <option value="">Select Blood Group</option>
+                      <option value="A+">A+</option>
+                      <option value="A-">A-</option>
+                      <option value="B+">B+</option>
+                      <option value="B-">B-</option>
+                      <option value="O+">O+</option>
+                      <option value="O-">O-</option>
+                      <option value="AB+">AB+</option>
+                      <option value="AB-">AB-</option>
+                    </select>
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-bold text-slate-700 mb-2">Guardian's Name</label>
+                    <input
+                      type="text"
+                      name="guardianName"
+                      value={formData.guardianName}
+                      onChange={handleChange}
+                      placeholder="Father / Mother / Guardian Name"
+                      className="w-full px-4 py-2 border border-slate-200 rounded-lg text-sm bg-white focus:outline-none focus:border-brand-500 transition-all"
+                    />
                   </div>
                 </div>
 
+                {/* 2. Emergency Contact */}
                 <div className="space-y-4">
-                  <div className="flex items-center gap-3 pb-4 border-b border-slate-100">
-                    <div className="w-10 h-10 rounded-xl bg-purple-50 flex items-center justify-center text-purple-600"><FileText size={20} /></div>
-                    <div><h3 className="text-lg font-bold text-slate-900">Government IDs</h3></div>
+                  <div className="flex items-center gap-3 pb-2 border-b border-slate-100">
+                    <div className="w-8 h-8 rounded-lg bg-red-50 flex items-center justify-center text-red-600">
+                      <Phone size={16} />
+                    </div>
+                    <h4 className="font-bold text-slate-800 text-sm">Emergency Contact</h4>
                   </div>
-                  <div className="grid grid-cols-2 md:grid-cols-4 gap-6 bg-slate-50 p-6 rounded-xl border border-slate-100">
-                    <div><span className="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">Aadhaar</span><span className="font-semibold text-slate-900">{employee.aadhaar || "-"}</span></div>
-                    <div><span className="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">PAN</span><span className="font-semibold text-slate-900">{employee.pan || "-"}</span></div>
-                    <div><span className="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">Driving License</span><span className="font-semibold text-slate-900">{employee.drivingLicense || "-"}</span></div>
-                    <div><span className="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">UAN</span><span className="font-semibold text-slate-900">{employee.uan || "-"}</span></div>
+                  <div className="grid grid-cols-1 md:grid-cols-3 gap-6 bg-slate-50 p-6 rounded-xl border border-slate-100">
+                    <div>
+                      <label className="block text-xs font-bold text-slate-700 mb-2">Contact Name</label>
+                      <input
+                        type="text"
+                        name="emergencyContactName"
+                        value={formData.emergencyContactName}
+                        onChange={handleChange}
+                        placeholder="e.g. Jane Doe"
+                        className="w-full px-4 py-2 border border-slate-200 rounded-lg text-sm bg-white focus:outline-none focus:border-brand-500 transition-all"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-xs font-bold text-slate-700 mb-2">Relationship</label>
+                      <input
+                        type="text"
+                        name="emergencyContactRelationship"
+                        value={formData.emergencyContactRelationship}
+                        onChange={handleChange}
+                        placeholder="e.g. Spouse / Father / Mother"
+                        className="w-full px-4 py-2 border border-slate-200 rounded-lg text-sm bg-white focus:outline-none focus:border-brand-500 transition-all"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-xs font-bold text-slate-700 mb-2">Mobile Number</label>
+                      <input
+                        type="tel"
+                        name="emergencyContactMobile"
+                        value={formData.emergencyContactMobile}
+                        onChange={handleChange}
+                        placeholder="e.g. 9876543210"
+                        className="w-full px-4 py-2 border border-slate-200 rounded-lg text-sm bg-white focus:outline-none focus:border-brand-500 transition-all"
+                      />
+                    </div>
                   </div>
                 </div>
 
+                {/* 3. Government IDs */}
                 <div className="space-y-4">
-                  <div className="flex items-center gap-3 pb-4 border-b border-slate-100">
-                    <div className="w-10 h-10 rounded-xl bg-amber-50 flex items-center justify-center text-amber-600"><Briefcase size={20} /></div>
-                    <div><h3 className="text-lg font-bold text-slate-900">Address Details</h3></div>
+                  <div className="flex items-center gap-3 pb-2 border-b border-slate-100">
+                    <div className="w-8 h-8 rounded-lg bg-purple-50 flex items-center justify-center text-purple-600">
+                      <FileText size={16} />
+                    </div>
+                    <h4 className="font-bold text-slate-800 text-sm">Government IDs</h4>
+                  </div>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6 bg-slate-50 p-6 rounded-xl border border-slate-100">
+                    <div>
+                      <label className="block text-xs font-bold text-slate-700 mb-2">Aadhaar Number</label>
+                      <input
+                        type="text"
+                        name="aadhaar"
+                        value={formData.aadhaar}
+                        onChange={handleChange}
+                        placeholder="12-digit Aadhaar"
+                        className="w-full px-4 py-2 border border-slate-200 rounded-lg text-sm bg-white focus:outline-none focus:border-brand-500 transition-all"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-xs font-bold text-slate-700 mb-2">PAN Number</label>
+                      <input
+                        type="text"
+                        name="pan"
+                        value={formData.pan}
+                        onChange={handleChange}
+                        placeholder="10-digit PAN"
+                        className="w-full px-4 py-2 border border-slate-200 rounded-lg text-sm bg-white uppercase focus:outline-none focus:border-brand-500 transition-all"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-xs font-bold text-slate-700 mb-2">Driving License</label>
+                      <input
+                        type="text"
+                        name="drivingLicense"
+                        value={formData.drivingLicense}
+                        onChange={handleChange}
+                        placeholder="License Number"
+                        className="w-full px-4 py-2 border border-slate-200 rounded-lg text-sm bg-white focus:outline-none focus:border-brand-500 transition-all"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-xs font-bold text-slate-700 mb-2">Voter ID</label>
+                      <input
+                        type="text"
+                        name="voterId"
+                        value={formData.voterId}
+                        onChange={handleChange}
+                        placeholder="Voter ID Number"
+                        className="w-full px-4 py-2 border border-slate-200 rounded-lg text-sm bg-white focus:outline-none focus:border-brand-500 transition-all"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-xs font-bold text-slate-700 mb-2">UAN Number</label>
+                      <input
+                        type="text"
+                        name="uan"
+                        value={formData.uan}
+                        onChange={handleChange}
+                        placeholder="12-digit UAN"
+                        className="w-full px-4 py-2 border border-slate-200 rounded-lg text-sm bg-white focus:outline-none focus:border-brand-500 transition-all"
+                      />
+                    </div>
+                  </div>
+                </div>
+
+                {/* 4. Address Details */}
+                <div className="space-y-4">
+                  <div className="flex items-center gap-3 pb-2 border-b border-slate-100">
+                    <div className="w-8 h-8 rounded-lg bg-amber-50 flex items-center justify-center text-amber-600">
+                      <MapPin size={16} />
+                    </div>
+                    <h4 className="font-bold text-slate-800 text-sm">Address Details</h4>
                   </div>
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-6 bg-slate-50 p-6 rounded-xl border border-slate-100">
-                    <div><span className="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">Current Address</span><span className="font-semibold text-slate-900 whitespace-pre-wrap">{employee.currentAddress || "-"}</span></div>
-                    <div><span className="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">Permanent Address</span><span className="font-semibold text-slate-900 whitespace-pre-wrap">{employee.permanentAddress || "-"}</span></div>
+                    <div>
+                      <label className="block text-xs font-bold text-slate-700 mb-2">Current Address</label>
+                      <textarea
+                        name="currentAddress"
+                        value={formData.currentAddress}
+                        onChange={handleChange}
+                        rows={3}
+                        placeholder="Current residential address..."
+                        className="w-full px-4 py-2 border border-slate-200 rounded-lg text-sm bg-white focus:outline-none focus:border-brand-500 transition-all resize-none"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-xs font-bold text-slate-700 mb-2">Permanent Address</label>
+                      <textarea
+                        name="permanentAddress"
+                        value={formData.permanentAddress}
+                        onChange={handleChange}
+                        rows={3}
+                        placeholder="Permanent residential address..."
+                        className="w-full px-4 py-2 border border-slate-200 rounded-lg text-sm bg-white focus:outline-none focus:border-brand-500 transition-all resize-none"
+                      />
+                    </div>
                   </div>
+                </div>
+
+                {/* Bottom Action Bar */}
+                <div className="pt-6 border-t border-slate-100 flex justify-end">
+                  <button
+                    disabled={saving}
+                    type="submit"
+                    className="px-8 py-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-lg font-bold shadow-md transition-all disabled:opacity-50 flex items-center gap-2"
+                  >
+                    {saving ? "Saving..." : "Update Details"}
+                  </button>
                 </div>
               </div>
             )}
@@ -733,7 +1035,24 @@ const EmployeeProfilePage = ({ employee, onBack, onUpdate, centers, roles, depar
                             <div className="w-1/3"><span className="font-bold text-sm text-slate-700">PAN</span></div>
                             <div className="w-1/3 flex items-center gap-2">
                                 {editingField === 'pan' ? (
-                                    <input type="text" name="pan" value={formData.pan} onChange={handleChange} className="w-full px-3 py-1.5 border border-slate-200 rounded-md text-sm" autoFocus onBlur={() => setEditingField(null)} onKeyDown={(e) => e.key === 'Enter' && setEditingField(null)} />
+                                    <input 
+                                        type="text" 
+                                        name="pan" 
+                                        value={formData.pan} 
+                                        onChange={handleChange} 
+                                        className="w-full px-3 py-1.5 border border-slate-200 rounded-md text-sm" 
+                                        autoFocus 
+                                        onBlur={(e) => {
+                                            if (e.relatedTarget && e.relatedTarget.dataset?.field === 'pan') return;
+                                            setEditingField(null);
+                                        }} 
+                                        onKeyDown={(e) => {
+                                            if (e.key === 'Enter') {
+                                                e.preventDefault();
+                                                setEditingField(null);
+                                            }
+                                        }} 
+                                    />
                                 ) : (
                                     formData.pan ? (
                                         <><CheckCircle size={16} className="text-green-500" /><span className="text-sm text-green-600 font-medium">Added ({formData.pan})</span></>
@@ -743,7 +1062,13 @@ const EmployeeProfilePage = ({ employee, onBack, onUpdate, centers, roles, depar
                                 )}
                             </div>
                             <div className="w-1/3 flex items-center justify-end gap-4">
-                                <button type="button" onClick={() => setEditingField(editingField === 'pan' ? null : 'pan')} className="text-blue-600 border border-blue-200 bg-white hover:bg-blue-50 px-6 py-1.5 rounded-md text-sm font-medium transition-colors">
+                                <button 
+                                    type="button" 
+                                    data-field="pan"
+                                    onMouseDown={(e) => e.preventDefault()}
+                                    onClick={() => handleToggleField('pan')} 
+                                    className="text-blue-600 border border-blue-200 bg-white hover:bg-blue-50 px-6 py-1.5 rounded-md text-sm font-medium transition-colors"
+                                >
                                     {editingField === 'pan' ? "Done" : (formData.pan ? "Edit" : "Add")}
                                 </button>
                                 <ChevronRight size={18} className="text-slate-400" />
@@ -754,7 +1079,24 @@ const EmployeeProfilePage = ({ employee, onBack, onUpdate, centers, roles, depar
                             <div className="w-1/3"><span className="font-bold text-sm text-slate-700">Driving License</span></div>
                             <div className="w-1/3 flex items-center gap-2">
                                 {editingField === 'drivingLicense' ? (
-                                    <input type="text" name="drivingLicense" value={formData.drivingLicense} onChange={handleChange} className="w-full px-3 py-1.5 border border-slate-200 rounded-md text-sm" autoFocus onBlur={() => setEditingField(null)} onKeyDown={(e) => e.key === 'Enter' && setEditingField(null)} />
+                                    <input 
+                                        type="text" 
+                                        name="drivingLicense" 
+                                        value={formData.drivingLicense} 
+                                        onChange={handleChange} 
+                                        className="w-full px-3 py-1.5 border border-slate-200 rounded-md text-sm" 
+                                        autoFocus 
+                                        onBlur={(e) => {
+                                            if (e.relatedTarget && e.relatedTarget.dataset?.field === 'drivingLicense') return;
+                                            setEditingField(null);
+                                        }} 
+                                        onKeyDown={(e) => {
+                                            if (e.key === 'Enter') {
+                                                e.preventDefault();
+                                                setEditingField(null);
+                                            }
+                                        }} 
+                                    />
                                 ) : (
                                     formData.drivingLicense ? (
                                         <><CheckCircle size={16} className="text-green-500" /><span className="text-sm text-green-600 font-medium">Added ({formData.drivingLicense})</span></>
@@ -764,7 +1106,13 @@ const EmployeeProfilePage = ({ employee, onBack, onUpdate, centers, roles, depar
                                 )}
                             </div>
                             <div className="w-1/3 flex items-center justify-end gap-4">
-                                <button type="button" onClick={() => setEditingField(editingField === 'drivingLicense' ? null : 'drivingLicense')} className="text-blue-600 border border-blue-200 bg-white hover:bg-blue-50 px-6 py-1.5 rounded-md text-sm font-medium transition-colors">
+                                <button 
+                                    type="button" 
+                                    data-field="drivingLicense"
+                                    onMouseDown={(e) => e.preventDefault()}
+                                    onClick={() => handleToggleField('drivingLicense')} 
+                                    className="text-blue-600 border border-blue-200 bg-white hover:bg-blue-50 px-6 py-1.5 rounded-md text-sm font-medium transition-colors"
+                                >
                                     {editingField === 'drivingLicense' ? "Done" : (formData.drivingLicense ? "Edit" : "Add")}
                                 </button>
                                 <ChevronRight size={18} className="text-slate-400" />
@@ -775,7 +1123,24 @@ const EmployeeProfilePage = ({ employee, onBack, onUpdate, centers, roles, depar
                             <div className="w-1/3"><span className="font-bold text-sm text-slate-700">Voter ID</span></div>
                             <div className="w-1/3 flex items-center gap-2">
                                 {editingField === 'voterId' ? (
-                                    <input type="text" name="voterId" value={formData.voterId} onChange={handleChange} className="w-full px-3 py-1.5 border border-slate-200 rounded-md text-sm" autoFocus onBlur={() => setEditingField(null)} onKeyDown={(e) => e.key === 'Enter' && setEditingField(null)} />
+                                    <input 
+                                        type="text" 
+                                        name="voterId" 
+                                        value={formData.voterId} 
+                                        onChange={handleChange} 
+                                        className="w-full px-3 py-1.5 border border-slate-200 rounded-md text-sm" 
+                                        autoFocus 
+                                        onBlur={(e) => {
+                                            if (e.relatedTarget && e.relatedTarget.dataset?.field === 'voterId') return;
+                                            setEditingField(null);
+                                        }} 
+                                        onKeyDown={(e) => {
+                                            if (e.key === 'Enter') {
+                                                e.preventDefault();
+                                                setEditingField(null);
+                                            }
+                                        }} 
+                                    />
                                 ) : (
                                     formData.voterId ? (
                                         <><CheckCircle size={16} className="text-green-500" /><span className="text-sm text-green-600 font-medium">Added ({formData.voterId})</span></>
@@ -785,7 +1150,13 @@ const EmployeeProfilePage = ({ employee, onBack, onUpdate, centers, roles, depar
                                 )}
                             </div>
                             <div className="w-1/3 flex items-center justify-end gap-4">
-                                <button type="button" onClick={() => setEditingField(editingField === 'voterId' ? null : 'voterId')} className="text-blue-600 border border-blue-200 bg-white hover:bg-blue-50 px-6 py-1.5 rounded-md text-sm font-medium transition-colors">
+                                <button 
+                                    type="button" 
+                                    data-field="voterId"
+                                    onMouseDown={(e) => e.preventDefault()}
+                                    onClick={() => handleToggleField('voterId')} 
+                                    className="text-blue-600 border border-blue-200 bg-white hover:bg-blue-50 px-6 py-1.5 rounded-md text-sm font-medium transition-colors"
+                                >
                                     {editingField === 'voterId' ? "Done" : (formData.voterId ? "Edit" : "Add")}
                                 </button>
                                 <ChevronRight size={18} className="text-slate-400" />
@@ -796,7 +1167,24 @@ const EmployeeProfilePage = ({ employee, onBack, onUpdate, centers, roles, depar
                             <div className="w-1/3"><span className="font-bold text-sm text-slate-700">UAN</span></div>
                             <div className="w-1/3 flex items-center gap-2">
                                 {editingField === 'uan' ? (
-                                    <input type="text" name="uan" value={formData.uan} onChange={handleChange} className="w-full px-3 py-1.5 border border-slate-200 rounded-md text-sm" autoFocus onBlur={() => setEditingField(null)} onKeyDown={(e) => e.key === 'Enter' && setEditingField(null)} />
+                                    <input 
+                                        type="text" 
+                                        name="uan" 
+                                        value={formData.uan} 
+                                        onChange={handleChange} 
+                                        className="w-full px-3 py-1.5 border border-slate-200 rounded-md text-sm" 
+                                        autoFocus 
+                                        onBlur={(e) => {
+                                            if (e.relatedTarget && e.relatedTarget.dataset?.field === 'uan') return;
+                                            setEditingField(null);
+                                        }} 
+                                        onKeyDown={(e) => {
+                                            if (e.key === 'Enter') {
+                                                e.preventDefault();
+                                                setEditingField(null);
+                                            }
+                                        }} 
+                                    />
                                 ) : (
                                     formData.uan ? (
                                         <><CheckCircle size={16} className="text-green-500" /><span className="text-sm text-green-600 font-medium">Added ({formData.uan})</span></>
@@ -806,7 +1194,13 @@ const EmployeeProfilePage = ({ employee, onBack, onUpdate, centers, roles, depar
                                 )}
                             </div>
                             <div className="w-1/3 flex items-center justify-end gap-4">
-                                <button type="button" onClick={() => setEditingField(editingField === 'uan' ? null : 'uan')} className="text-blue-600 border border-blue-200 bg-white hover:bg-blue-50 px-6 py-1.5 rounded-md text-sm font-medium transition-colors">
+                                <button 
+                                    type="button" 
+                                    data-field="uan"
+                                    onMouseDown={(e) => e.preventDefault()}
+                                    onClick={() => handleToggleField('uan')} 
+                                    className="text-blue-600 border border-blue-200 bg-white hover:bg-blue-50 px-6 py-1.5 rounded-md text-sm font-medium transition-colors"
+                                >
                                     {editingField === 'uan' ? "Done" : (formData.uan ? "Edit" : "Add")}
                                 </button>
                                 <ChevronRight size={18} className="text-slate-400" />
@@ -839,7 +1233,24 @@ const EmployeeProfilePage = ({ employee, onBack, onUpdate, centers, roles, depar
                             <div className="w-1/3"><span className="font-bold text-sm text-slate-700">Address</span></div>
                             <div className="w-1/3 flex items-center gap-2">
                                 {editingField === 'currentAddress' ? (
-                                    <input type="text" name="currentAddress" value={formData.currentAddress} onChange={handleChange} className="w-full px-3 py-1.5 border border-slate-200 rounded-md text-sm" autoFocus onBlur={() => setEditingField(null)} onKeyDown={(e) => e.key === 'Enter' && setEditingField(null)} />
+                                    <input 
+                                        type="text" 
+                                        name="currentAddress" 
+                                        value={formData.currentAddress} 
+                                        onChange={handleChange} 
+                                        className="w-full px-3 py-1.5 border border-slate-200 rounded-md text-sm" 
+                                        autoFocus 
+                                        onBlur={(e) => {
+                                            if (e.relatedTarget && e.relatedTarget.dataset?.field === 'currentAddress') return;
+                                            setEditingField(null);
+                                        }} 
+                                        onKeyDown={(e) => {
+                                            if (e.key === 'Enter') {
+                                                e.preventDefault();
+                                                setEditingField(null);
+                                            }
+                                        }} 
+                                    />
                                 ) : (
                                     formData.currentAddress ? (
                                         <><CheckCircle size={16} className="text-green-500" /><span className="text-sm text-green-600 font-medium">Added ({formData.currentAddress})</span></>
@@ -849,7 +1260,13 @@ const EmployeeProfilePage = ({ employee, onBack, onUpdate, centers, roles, depar
                                 )}
                             </div>
                             <div className="w-1/3 flex items-center justify-end gap-4">
-                                <button type="button" onClick={() => setEditingField(editingField === 'currentAddress' ? null : 'currentAddress')} className="text-blue-600 border border-blue-200 bg-white hover:bg-blue-50 px-6 py-1.5 rounded-md text-sm font-medium transition-colors">
+                                <button 
+                                    type="button" 
+                                    data-field="currentAddress"
+                                    onMouseDown={(e) => e.preventDefault()}
+                                    onClick={() => handleToggleField('currentAddress')} 
+                                    className="text-blue-600 border border-blue-200 bg-white hover:bg-blue-50 px-6 py-1.5 rounded-md text-sm font-medium transition-colors"
+                                >
                                     {editingField === 'currentAddress' ? "Done" : (formData.currentAddress ? "Edit" : "Add")}
                                 </button>
                                 <ChevronRight size={18} className="text-slate-400" />
@@ -1725,9 +2142,24 @@ const EmployeeProfilePage = ({ employee, onBack, onUpdate, centers, roles, depar
                                         <div className="flex items-center gap-4">
                                             <span className="text-sm text-slate-600 w-48">Allowed Leaves</span>
                                             <input type="number" min="0" value={policy.allowedLeaves} onChange={(e) => {
+                                                const val = Number(e.target.value);
                                                 const newPolicy = [...formData.leaveDetails.leavePolicy];
-                                                newPolicy[idx].allowedLeaves = Number(e.target.value);
-                                                setFormData({...formData, leaveDetails: {...formData.leaveDetails, leavePolicy: newPolicy}});
+                                                newPolicy[idx].allowedLeaves = val;
+                                                const newBalance = [...(formData.leaveDetails?.leaveBalance || [])];
+                                                const balIdx = newBalance.findIndex(b => b.leaveType === policy.leaveType);
+                                                if (balIdx >= 0) {
+                                                    newBalance[balIdx].remainingBalance = val;
+                                                } else {
+                                                    newBalance.push({ leaveType: policy.leaveType, remainingBalance: val });
+                                                }
+                                                setFormData({
+                                                    ...formData, 
+                                                    leaveDetails: {
+                                                        ...formData.leaveDetails, 
+                                                        leavePolicy: newPolicy,
+                                                        leaveBalance: newBalance
+                                                    }
+                                                });
                                             }} className="w-32 px-3 py-1.5 border border-slate-200 rounded text-sm" />
                                             <span className="text-sm text-slate-500">leaves per {formData.leaveDetails?.leaveCycle === 'Yearly' ? 'year' : 'month'}</span>
                                         </div>
@@ -1767,7 +2199,9 @@ const EmployeeProfilePage = ({ employee, onBack, onUpdate, centers, roles, depar
                                             newBalance[idx].remainingBalance = Number(e.target.value);
                                             setFormData({...formData, leaveDetails: {...formData.leaveDetails, leaveBalance: newBalance}});
                                         }} className="w-32 px-3 py-1.5 border border-slate-200 rounded text-sm" />
-                                        <span className="text-sm text-slate-500">leaves</span>
+                                        <span className="text-sm text-slate-500">
+                                            leaves (Policy Quota: {(formData.leaveDetails?.leavePolicy || []).find(p => p.leaveType === balance.leaveType)?.allowedLeaves ?? 0} / {formData.leaveDetails?.leaveCycle === 'Yearly' ? 'yr' : 'mo'})
+                                        </span>
                                     </div>
                                 </div>
                             ))}
@@ -2379,7 +2813,7 @@ const EmployeeProfilePage = ({ employee, onBack, onUpdate, centers, roles, depar
                   </div>
                   <div className="p-6">
                       <label className="block text-xs font-bold text-slate-700 mb-2">Leave Type Name <span className="text-red-500">*</span></label>
-                      <input type="text" autoFocus placeholder="e.g., Maternity Leave" className="w-full px-4 py-2 border border-slate-200 rounded-lg text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all" value={newLeaveTypeName} onChange={(e) => setNewLeaveTypeName(e.target.value)} onKeyDown={(e) => {
+                      <input type="text" autoFocus placeholder="e.g., Maternity Leave" className="w-full px-4 py-2 border border-slate-200 rounded-lg text-sm bg-white focus:outline-none focus:border-brand-500 transition-all" value={newLeaveTypeName} onChange={(e) => setNewLeaveTypeName(e.target.value)} onKeyDown={(e) => {
                           if (e.key === 'Enter') {
                               e.preventDefault();
                               if (newLeaveTypeName.trim()) {

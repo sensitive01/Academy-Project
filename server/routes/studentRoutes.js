@@ -142,7 +142,7 @@ router.post('/public-registration', optionalProtect, publicRegistrationValidatio
       religion,
       community,
       maritalStatus,
-      center: (req.user && (req.user.role === 'center' || req.user.role === 'hr')) ? req.user.center : center,
+      center: (req.user && ['center', 'center-hr', 'center-finance'].includes(req.user.role?.toLowerCase())) ? req.user.center : center,
       nationality,
 
       // Identifiers
@@ -282,7 +282,7 @@ router.get("/", protect, async (req, res) => {
     }
     const userRole = req.user.role.toLowerCase();
 
-    if (userRole === "center") {
+    if (["center", "center-hr", "center-finance"].includes(userRole) && req.user.center) {
       query.center = req.user.center;
     } else if (userRole === "coach") {
       // Find all courses assigned to this coach
@@ -647,7 +647,7 @@ router.put(
 // DELETE STUDENT (Deletes BOTH User + Student)
 // ======================================================
 const adminOrCenter = (req, res, next) => {
-  if (req.user && (req.user.role === 'admin' || req.user.role === 'center')) {
+  if (req.user && ['admin', 'center', 'center-hr', 'center-finance'].includes(req.user.role?.toLowerCase())) {
     next();
   } else {
     res.status(403).json({ message: 'Not authorized: Access denied' });
@@ -901,7 +901,7 @@ router.get('/admission-payments/all', protect, adminOrCenter, async (req, res) =
       otherFeeType: { $in: ['Scholarship Fee', 'Admission Fee'] }
     };
 
-    if (req.user.role.toLowerCase() === 'center') {
+    if (['center', 'center-hr', 'center-finance'].includes(req.user.role.toLowerCase()) && req.user.center) {
       query.center = req.user.center;
     }
 

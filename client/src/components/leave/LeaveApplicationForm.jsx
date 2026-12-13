@@ -40,6 +40,42 @@ const LeaveApplicationForm = ({ onSuccess, onCancel, context = null }) => {
   const [targetUserType, setTargetUserType] = useState("student"); 
   const [targetList, setTargetList] = useState([]);
   const [appliedFor, setAppliedFor] = useState("");
+  const [availableLeavePolicies, setAvailableLeavePolicies] = useState([]);
+
+  // Fetch employee configured leave policies if available
+  useEffect(() => {
+    const fetchEmployeePolicy = async () => {
+      if (isAdmin && appliedFor) {
+        const emp = targetList.find(t => t.user?._id === appliedFor || t.user === appliedFor || t._id === appliedFor);
+        if (emp?.leaveDetails?.leavePolicy?.length) {
+          setAvailableLeavePolicies(emp.leaveDetails.leavePolicy);
+          if (emp.leaveDetails.leavePolicy[0]?.leaveType) {
+            setLeaveType(emp.leaveDetails.leavePolicy[0].leaveType);
+          }
+          return;
+        }
+      }
+      
+      const currentRole = user?.role?.toLowerCase();
+      if (["employee", "coach", "hr", "sub-admin"].includes(currentRole)) {
+        try {
+          const currentUserId = user?._id || localStorage.getItem("id");
+          if (currentUserId) {
+            const res = await api.get(`/employees/user/${currentUserId}`);
+            if (res.data?.leaveDetails?.leavePolicy?.length) {
+              setAvailableLeavePolicies(res.data.leaveDetails.leavePolicy);
+              if (res.data.leaveDetails.leavePolicy[0]?.leaveType) {
+                setLeaveType(res.data.leaveDetails.leavePolicy[0].leaveType);
+              }
+            }
+          }
+        } catch (err) {
+          // fallback silently
+        }
+      }
+    };
+    fetchEmployeePolicy();
+  }, [isAdmin, appliedFor, targetList]);
   
   // Fetch users if admin is applying on behalf
   useEffect(() => {
@@ -338,9 +374,19 @@ const LeaveApplicationForm = ({ onSuccess, onCancel, context = null }) => {
                 onChange={(e) => setLeaveType(e.target.value)}
                 className={inputClasses}
               >
-                <option value="Casual Leave">Casual Leave</option>
-                <option value="Sick Leave">Sick Leave</option>
-                <option value="Privileged Leave">Privileged Leave</option>
+                {availableLeavePolicies.length > 0 ? (
+                  availableLeavePolicies.map((p, idx) => (
+                    <option key={idx} value={p.leaveType}>
+                      {p.leaveType} ({p.allowedLeaves} allowed)
+                    </option>
+                  ))
+                ) : (
+                  <>
+                    <option value="Casual Leave">Casual Leave</option>
+                    <option value="Sick Leave">Sick Leave</option>
+                    <option value="Privileged Leave">Privileged Leave</option>
+                  </>
+                )}
                 {mode === "permission" && (
                   <option value="Emergency">Emergency</option>
                 )}

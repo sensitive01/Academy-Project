@@ -40,7 +40,7 @@ const LeaveRequestList = ({ showApplyButton = true, onlyMine = false, context = 
   const fetchRequests = async (role) => {
     try {
       setLoadingList(true);
-      const url = role === "admin" ? "/leave/all" : "/leave";
+      const url = ["admin", "center", "center-hr"].includes(role?.toLowerCase()) ? "/leave/all" : "/leave";
       const res = await api.get(url);
       setRequests(res.data);
     } catch (err) {
@@ -151,21 +151,53 @@ const LeaveRequestList = ({ showApplyButton = true, onlyMine = false, context = 
     { name: 'Category', selector: row => row.mode, sortable: true, cell: row => <span className="text-slate-600">{row.mode === "permission" ? "Permission" : "Leave"}</span> },
     { name: 'Type', selector: row => row.leaveType, sortable: true },
     { 
-      name: 'Balances', 
-      selector: row => row.leaveBalanceInfo ? row.leaveBalanceInfo.remaining : 0, 
-      width: '120px',
-      cell: row => (
-        <div className="flex flex-col text-xs space-y-1 my-1">
-          {row.leaveBalanceInfo ? (
-            <>
-              <span className="text-slate-600 font-medium">Available: {row.leaveBalanceInfo.maxAllowed} Day(s)</span>
-              <span className="text-amber-600">Applied: {row.leaveBalanceInfo.alreadyAppliedCount} Day(s)</span>
-            </>
-          ) : (
-            <span className="text-slate-400 italic">N/A</span>
-          )}
-        </div>
-      )
+      name: 'Leave Balance', 
+      selector: row => row.leaveBalanceInfo ? (row.leaveBalanceInfo.availableBalance ?? row.leaveBalanceInfo.remaining) : 0, 
+      width: '190px',
+      sortable: true,
+      cell: row => {
+        if (!row.leaveBalanceInfo) {
+          return <span className="text-slate-400 italic text-[11px]">N/A</span>;
+        }
+
+        const info = row.leaveBalanceInfo;
+        const available = info.availableBalance ?? info.remaining ?? 0;
+        const reqDays = row.numDays || 1;
+        const remainingAfter = info.remainingAfterApproval ?? (available - reqDays);
+        const isPending = row.status === "pending";
+
+        return (
+          <div className="flex flex-col text-xs space-y-1.5 my-1.5">
+            <div className="flex items-center gap-1.5">
+              <span className="font-semibold text-slate-700">
+                {isPending ? "Available:" : "Remaining:"}
+              </span>
+              <span className={`px-2 py-0.5 rounded-md text-[11px] font-black border ${
+                available > 0 
+                  ? "bg-emerald-50 text-emerald-700 border-emerald-200" 
+                  : available === 0 
+                    ? "bg-amber-50 text-amber-700 border-amber-200" 
+                    : "bg-red-50 text-red-600 border-red-200"
+              }`}>
+                {available} {Math.abs(available) === 1 ? "Day" : "Days"}
+              </span>
+            </div>
+
+            <div className="flex items-center justify-between text-[11px] text-slate-500">
+              <span>Quota: <strong className="text-slate-700">{info.maxAllowed}</strong>/{info.leaveCycle === 'Yearly' ? 'yr' : 'mo'}</span>
+              <span>Used: <strong className="text-emerald-700">{info.approvedCount}</strong></span>
+            </div>
+
+            {isPending && (
+              <div className={`text-[10px] font-medium ${remainingAfter >= 0 ? 'text-blue-600' : 'text-red-600'}`}>
+                {remainingAfter >= 0
+                  ? `${reqDays} day(s) req. → ${remainingAfter} left if approved`
+                  : `⚠️ ${reqDays} day(s) req. exceeds quota by ${Math.abs(remainingAfter)} day(s)`}
+              </div>
+            )}
+          </div>
+        );
+      }
     },
     { name: 'Reason', selector: row => row.reason, wrap: true, cell: row => <span className="text-slate-600">{row.reason}</span> },
     { name: 'Applied Date', selector: row => row.createdAt, width: '150px', sortable: true, cell: row => <span className="text-slate-600">{new Date(row.createdAt).toLocaleDateString()}</span> },
@@ -188,7 +220,7 @@ const LeaveRequestList = ({ showApplyButton = true, onlyMine = false, context = 
     },
     {
       name: 'Status', selector: row => row.status, sortable: true, cell: row => (
-        user?.role === "admin" ? (
+        ["admin", "center", "center-hr"].includes(user?.role?.toLowerCase()) ? (
           <div className="relative">
             <select
               value={row.status}
@@ -352,29 +384,63 @@ const LeaveRequestList = ({ showApplyButton = true, onlyMine = false, context = 
               <div className="space-y-2 text-sm text-slate-600">
                 <p><strong>Employee:</strong> {selectedLeave.employeeName}</p>
                 <p><strong>Type:</strong> {selectedLeave.leaveType}</p>
-                {selectedLeave.leaveBalanceInfo && (
-                  <div className="bg-slate-100 p-3 rounded-lg my-2 border border-slate-200">
-                    <p className="font-semibold text-slate-800 mb-1">Leave Balance ({selectedLeave.leaveType})</p>
+                {selectedLeave.leaveBalanceInfo ? (
+                  <div className="bg-slate-50 p-4 rounded-xl my-3 border border-slate-200 shadow-sm space-y-2.5">
+                    <div className="flex items-center justify-between border-b border-slate-200 pb-2">
+                      <span className="font-bold text-slate-800 text-sm">
+                        Leave Policy & Balance ({selectedLeave.leaveType})
+                      </span>
+                      <span className="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-blue-50 text-blue-700 border border-blue-200">
+                        {selectedLeave.leaveBalanceInfo.leaveCycle || "Monthly"} Cycle
+                      </span>
+                    </div>
                     <div className="grid grid-cols-4 gap-2 text-center text-xs">
-                      <div className="bg-white p-2 rounded border border-slate-200 shadow-sm flex flex-col items-center justify-center">
-                        <span className="block text-slate-500 mb-0.5">Allowed</span>
-                        <span className="block font-bold text-slate-800 text-sm">{selectedLeave.leaveBalanceInfo.maxAllowed} Days</span>
+                      <div className="bg-white p-2.5 rounded-lg border border-slate-200 shadow-sm flex flex-col items-center justify-center">
+                        <span className="block text-slate-500 text-[11px] mb-0.5">Allowed Quota</span>
+                        <span className="block font-bold text-slate-800 text-sm">{selectedLeave.leaveBalanceInfo.maxAllowed} Day(s)</span>
                       </div>
-                      <div className="bg-white p-2 rounded border border-slate-200 shadow-sm flex flex-col items-center justify-center">
-                        <span className="block text-slate-500 mb-0.5">Approved</span>
-                        <span className="block font-bold text-green-600 text-sm">{selectedLeave.leaveBalanceInfo.approvedCount ?? 0} Days</span>
+                      <div className="bg-white p-2.5 rounded-lg border border-slate-200 shadow-sm flex flex-col items-center justify-center">
+                        <span className="block text-slate-500 text-[11px] mb-0.5">Approved (Used)</span>
+                        <span className="block font-bold text-emerald-600 text-sm">{selectedLeave.leaveBalanceInfo.approvedCount ?? 0} Day(s)</span>
                       </div>
-                      <div className="bg-white p-2 rounded border border-slate-200 shadow-sm flex flex-col items-center justify-center">
-                        <span className="block text-slate-500 mb-0.5">Pending</span>
-                        <span className="block font-bold text-amber-600 text-sm">{selectedLeave.leaveBalanceInfo.pendingCount ?? 0} Days</span>
+                      <div className="bg-white p-2.5 rounded-lg border border-slate-200 shadow-sm flex flex-col items-center justify-center">
+                        <span className="block text-slate-500 text-[11px] mb-0.5">Pending</span>
+                        <span className="block font-bold text-amber-600 text-sm">{selectedLeave.leaveBalanceInfo.pendingCount ?? 0} Day(s)</span>
                       </div>
-                      <div className="bg-white p-2 rounded border border-slate-200 shadow-sm flex flex-col items-center justify-center">
-                        <span className="block text-slate-500 mb-0.5">Remaining</span>
-                        <span className={`block font-bold text-sm ${selectedLeave.leaveBalanceInfo.remaining > 0 ? 'text-blue-600' : 'text-red-600'}`}>
-                          {selectedLeave.leaveBalanceInfo.remaining} Days
+                      <div className={`p-2.5 rounded-lg border shadow-sm flex flex-col items-center justify-center ${
+                        (selectedLeave.leaveBalanceInfo.availableBalance ?? selectedLeave.leaveBalanceInfo.remaining) > 0
+                          ? "bg-emerald-50 border-emerald-200 text-emerald-800"
+                          : (selectedLeave.leaveBalanceInfo.availableBalance ?? selectedLeave.leaveBalanceInfo.remaining) === 0
+                            ? "bg-amber-50 border-amber-200 text-amber-800"
+                            : "bg-red-50 border-red-200 text-red-800"
+                      }`}>
+                        <span className="block text-[11px] font-semibold mb-0.5 opacity-80">
+                          {selectedLeave.status === "pending" ? "Available" : "Remaining"}
+                        </span>
+                        <span className="block font-black text-sm">
+                          {selectedLeave.leaveBalanceInfo.availableBalance ?? selectedLeave.leaveBalanceInfo.remaining} Day(s)
                         </span>
                       </div>
                     </div>
+
+                    {selectedLeave.status === "pending" && (
+                      <div className={`p-2.5 rounded-lg text-xs font-medium flex items-center justify-between border ${
+                        selectedLeave.leaveBalanceInfo.remainingAfterApproval >= 0
+                          ? "bg-blue-50 border-blue-200 text-blue-700"
+                          : "bg-red-50 border-red-200 text-red-700"
+                      }`}>
+                        <span>Requested: <strong>{selectedLeave.numDays || 1} day(s)</strong></span>
+                        <span>
+                          {selectedLeave.leaveBalanceInfo.remainingAfterApproval >= 0
+                            ? `Remaining if approved: ${selectedLeave.leaveBalanceInfo.remainingAfterApproval} Day(s)`
+                            : `⚠️ Exceeds quota by ${Math.abs(selectedLeave.leaveBalanceInfo.remainingAfterApproval)} Day(s)`}
+                        </span>
+                      </div>
+                    )}
+                  </div>
+                ) : (
+                  <div className="p-2.5 rounded-lg bg-slate-50 border border-slate-200 text-slate-500 text-xs italic my-2">
+                    No custom balance tracking found for this request.
                   </div>
                 )}
                 <p><strong>Reason:</strong> {selectedLeave.reason}</p>
@@ -415,10 +481,35 @@ const LeaveRequestList = ({ showApplyButton = true, onlyMine = false, context = 
                 {selectedLeave.fileUrl && (
                   <button
                     onClick={() => showPreview(`${(import.meta.env.VITE_API_URL || 'http://localhost:5000/api').replace('/api', '')}/${selectedLeave.fileUrl}`)}
-                    className="text-indigo-600 underline cursor-pointer"
+                    className="text-indigo-600 underline cursor-pointer text-xs block pt-1"
                   >
                     View Attachment
                   </button>
+                )}
+
+                {/* Quick Decision for Approvers */}
+                {["admin", "center", "center-hr"].includes(user?.role?.toLowerCase()) && (
+                  <div className="pt-4 mt-3 border-t border-slate-200 flex items-center justify-between gap-3">
+                    <span className="text-xs font-semibold text-slate-700">Quick Decision:</span>
+                    <div className="flex gap-2">
+                      <button
+                        type="button"
+                        onClick={() => handleStatusChange(selectedLeave._id, "approved")}
+                        disabled={selectedLeave.status === "approved"}
+                        className="px-4 py-1.5 bg-emerald-600 hover:bg-emerald-700 disabled:opacity-40 text-white rounded-lg text-xs font-bold transition shadow-sm"
+                      >
+                        Approve
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleStatusChange(selectedLeave._id, "rejected")}
+                        disabled={selectedLeave.status === "rejected"}
+                        className="px-4 py-1.5 bg-red-600 hover:bg-red-700 disabled:opacity-40 text-white rounded-lg text-xs font-bold transition shadow-sm"
+                      >
+                        Reject
+                      </button>
+                    </div>
+                  </div>
                 )}
               </div>
             )}

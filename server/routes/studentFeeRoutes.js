@@ -11,7 +11,19 @@ const { createInAppNotification } = require('../utils/notificationUtils');
 // Get all student fees
 router.get('/', protect, async (req, res) => {
   try {
-    let fees = await StudentFee.find()
+    let query = {};
+    if (["center", "center-hr", "center-finance"].includes(req.user.role?.toLowerCase()) && req.user.center) {
+      const centerStudents = await Student.find({ center: req.user.center }).select("_id");
+      const centerStudentIds = centerStudents.map(s => s._id);
+      query = {
+        $or: [
+          { center: req.user.center },
+          { student: { $in: centerStudentIds } }
+        ]
+      };
+    }
+
+    let fees = await StudentFee.find(query)
       .populate({
         path: 'student',
         select: 'studentNameEnglish studentId year internships enrolledCourses paymentScheme',
@@ -193,9 +205,13 @@ router.post('/', protect, async (req, res) => {
       dueDate, penaltyAmount, finalDueDate, finalPenaltyAmount 
     } = req.body;
     
+    const targetCenter = (["center", "center-finance", "center-hr"].includes(req.user.role?.toLowerCase()) && req.user.center)
+      ? req.user.center
+      : center;
+      
     const fee = await StudentFee.create({
       student,
-      center,
+      center: targetCenter,
       course,
       batch,
       feeType,

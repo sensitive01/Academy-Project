@@ -248,7 +248,7 @@ const CenterStudentApprovalModal = ({ isOpen, onClose, student, students, onAppr
                       const raw = e.target.value.replace(/,/g, '');
                       if (/^\d*$/.test(raw)) setFeeForm(p => ({ ...p, councilFee: raw }));
                     }}
-                    className="w-full px-3 py-2 bg-white border border-slate-200 rounded-lg text-sm " 
+                    className="w-full px-3 py-2 bg-white border border-slate-200 rounded-lg text-sm focus:outline-none focus:border-brand-500" 
                     placeholder="e.g. 2,00,000" 
                   />
                 </div>
@@ -262,7 +262,7 @@ const CenterStudentApprovalModal = ({ isOpen, onClose, student, students, onAppr
                       const raw = e.target.value.replace(/,/g, '');
                       if (/^\d*$/.test(raw)) setFeeForm(p => ({ ...p, courseFee: raw }));
                     }}
-                    className="w-full px-3 py-2 bg-white border border-slate-200 rounded-lg text-sm focus:ring-2 focus:ring-brand-500" 
+                    className="w-full px-3 py-2 bg-white border border-slate-200 rounded-lg text-sm focus:outline-none focus:border-brand-500" 
                     placeholder="e.g. 3,00,000"
                   />
                 </div>
@@ -273,7 +273,7 @@ const CenterStudentApprovalModal = ({ isOpen, onClose, student, students, onAppr
                   <select 
                     value={feeForm.selectedScheme}
                     onChange={(e) => setFeeForm(p => ({ ...p, selectedScheme: e.target.value }))}
-                    className="w-full px-3 py-2 bg-white border border-slate-200 rounded-lg text-sm focus:ring-2 focus:ring-brand-500"
+                    className="w-full px-3 py-2 bg-white border border-slate-200 rounded-lg text-sm focus:outline-none focus:border-brand-500"
                   >
                     <option value="">Select Scheme</option>
                     <option value="monthly">Monthly Scheme (Total / 12 Months)</option>

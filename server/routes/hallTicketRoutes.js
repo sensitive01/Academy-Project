@@ -32,7 +32,7 @@ router.get('/', async (req, res) => {
 // Create or update a hall ticket batch
 router.post('/', async (req, res) => {
   try {
-    const { exam, students } = req.body;
+    const { exam, students, template } = req.body;
     
     let hallTicket = await HallTicket.findOne({ exam });
     
@@ -41,11 +41,12 @@ router.post('/', async (req, res) => {
       const existingStudentIds = hallTicket.students.map(id => id.toString());
       const newStudentIds = students.filter(id => !existingStudentIds.includes(id.toString()));
       hallTicket.students.push(...newStudentIds);
+      if (template) hallTicket.template = template;
       hallTicket.generatedAt = new Date(); // Update timestamp
       const savedHallTicket = await hallTicket.save();
       res.status(200).json(savedHallTicket);
     } else {
-      hallTicket = new HallTicket({ exam, students });
+      hallTicket = new HallTicket({ exam, students, template: template || 'rg_modern' });
       const savedHallTicket = await hallTicket.save();
       res.status(201).json(savedHallTicket);
     }

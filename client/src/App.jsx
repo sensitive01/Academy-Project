@@ -33,6 +33,7 @@ import EnrollClass from "./pages/lms/EnrollClass";
 import CourseManagement from "./pages/admin/CourseManagement";
 import ExamManagement from "./pages/admin/ExamManagement";
 import CenterManagement from "./pages/admin/CenterManagement";
+import CenterCredentials from "./pages/admin/CenterCredentials";
 import GlobalSearch from "./pages/admin/GlobalSearch";
 import EmployeeManagement from "./pages/admin/EmployeeManagement";
 import Settings from "./pages/dashboard/Settings";
@@ -110,12 +111,13 @@ function LeaveRequestOrForm() {
   const { user } = useAuth();
   if (!user) return null;
 
-  const isAdmin = user.role?.toLowerCase() === "admin";
+  const role = user.role?.toLowerCase();
+  const isManager = ["admin", "center", "center-hr"].includes(role);
 
   return (
     <LeaveRequestList
-      showApplyButton={!isAdmin}
-      onlyMine={!isAdmin}
+      showApplyButton={role !== "admin"}
+      onlyMine={!isManager}
     />
   );
 }
@@ -308,6 +310,7 @@ function App() {
             <Route path="admin/search" element={<GlobalSearch />} />
             <Route path="admin/courses" element={<CourseManagement />} />
             <Route path="admin/centers" element={<CenterManagement />} />
+            <Route path="admin/centers/:id/credentials" element={<CenterCredentials />} />
             <Route path="admin/logins" element={<AdminLogins />} />
             <Route path="admin/parents" element={<ParentManagement />} />
             <Route path="admin/vendors" element={<VendorManagement />} />

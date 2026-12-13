@@ -328,7 +328,7 @@ const CollectPaymentModal = ({ onClose, onSave, fee, schemeLabel }) => {
               <input 
                 type="text" 
                 required 
-                className="w-full rounded-2xl border border-slate-200 p-3.5 text-sm focus:outline-none focus:ring-4 focus:ring-purple-500/10 focus:border-purple-500" 
+                className="w-full rounded-2xl border border-slate-200 p-3.5 text-sm focus:outline-none focus:border-brand-500" 
                 value={bankReference} 
                 onChange={(e) => setBankReference(e.target.value)} 
                 placeholder="Enter NEFT/RTGS UTR Reference Number" 

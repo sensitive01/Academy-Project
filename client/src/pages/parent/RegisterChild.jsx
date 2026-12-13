@@ -631,7 +631,7 @@ const Input = ({ label, ...props }) => (
     <input
       autoComplete="new-password"
       {...props}
-      className="w-full p-2 border rounded-lg focus:ring-2 focus:ring-blue-500"
+      className="w-full p-2 border rounded-lg focus:outline-none focus:border-brand-500"
     />
   </div>
 );
@@ -639,7 +639,7 @@ const Input = ({ label, ...props }) => (
 const Select = ({ label, options, isObjectOptions, ...props }) => (
   <div>
     <label className="block text-sm font-medium mb-1">{label}</label>
-    <select autoComplete="off" {...props} className="w-full p-2 border rounded-lg focus:ring-2 focus:ring-blue-500">
+    <select autoComplete="off" {...props} className="w-full p-2 border rounded-lg focus:outline-none focus:border-brand-500">
       <option value="">Select</option>
       {options.map((opt, i) => (
         <option key={i} value={isObjectOptions ? opt.value : opt}>

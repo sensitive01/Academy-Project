@@ -70,9 +70,15 @@ router.get("/salary/all", protect, async (req, res) => {
     const totalDaysInMonth = endDate.getDate();
 
     let targetUsers = [];
+    const isCenterRole = ["center", "center-finance", "center-hr"].includes(req.user.role?.toLowerCase()) && req.user.center;
+
     if (internOnly === "true") {
       const Student = require("../models/Student");
-      const students = await Student.find({ "internships.0": { $exists: true } }).populate("user");
+      const studentFilter = { "internships.0": { $exists: true } };
+      if (isCenterRole) {
+        studentFilter.center = req.user.center;
+      }
+      const students = await Student.find(studentFilter).populate("user");
 
       students.forEach(s => {
         let activeInternships = (s.internships || []).filter(internship => {
@@ -137,7 +143,11 @@ router.get("/salary/all", protect, async (req, res) => {
         }
       });
     } else {
-      targetUsers = await Employee.find({ status: "active" });
+      const empFilter = { status: "active" };
+      if (isCenterRole) {
+        empFilter.center = req.user.center;
+      }
+      targetUsers = await Employee.find(empFilter);
     }
 
     const data = await Promise.all(

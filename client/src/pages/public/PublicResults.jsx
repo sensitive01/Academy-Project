@@ -5,6 +5,7 @@ import { Search, Calendar, FileText, ArrowRight, ArrowLeft } from 'lucide-react'
 import { Link } from 'react-router-dom';
 import MarksheetModal from '../../components/modals/MarksheetModal';
 import logoHeader from "../../assets/RG-Academy.png";
+import PublicHallTicket from './PublicHallTicket';
 
 const templates = [
   { id: 'rg_modern', name: 'RG MODERN COMMUNITY COLLEGE' },
@@ -16,6 +17,8 @@ const templates = [
 ];
 
 const PublicResults = () => {
+  const [activeTab, setActiveTab] = useState('hallticket');
+  const [hallTicketStep, setHallTicketStep] = useState(1);
   const [step, setStep] = useState(1);
   const [studentId, setStudentId] = useState('');
   const [dob, setDob] = useState('');
@@ -89,7 +92,41 @@ const PublicResults = () => {
 
 
       {/* Main Content */}
-      <div className="max-w-6xl mx-auto px-4 py-12">
+      <div className="max-w-6xl mx-auto px-4 pt-8 pb-12">
+        {/* Tabs - only show on credential entry step */}
+        {(activeTab === 'hallticket' ? hallTicketStep === 1 : step === 1) && (
+          <div className="flex justify-center mb-6">
+            <div className="inline-flex bg-white p-1.5 rounded-xl border border-slate-200 shadow-sm gap-1">
+              <button
+                type="button"
+                onClick={() => setActiveTab('hallticket')}
+                className={`px-6 py-2.5 rounded-lg text-sm font-bold transition-all ${
+                  activeTab === 'hallticket'
+                    ? 'bg-red-600 text-white shadow-sm'
+                    : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'
+                }`}
+              >
+                Hall Ticket
+              </button>
+              <button
+                type="button"
+                onClick={() => setActiveTab('results')}
+                className={`px-6 py-2.5 rounded-lg text-sm font-bold transition-all ${
+                  activeTab === 'results'
+                    ? 'bg-red-600 text-white shadow-sm'
+                    : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'
+                }`}
+              >
+                Results
+              </button>
+            </div>
+          </div>
+        )}
+
+        {activeTab === 'hallticket' ? (
+          <PublicHallTicket onStepChange={setHallTicketStep} />
+        ) : (
+          <>
 
         {step === 1 && (
           <div className="max-w-md mx-auto">
@@ -116,7 +153,7 @@ const PublicResults = () => {
                       id="studentId"
                       value={studentId}
                       onChange={handleStudentIdChange}
-                      className="block w-full pl-10 pr-3 py-2.5 border border-slate-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-blue-500 uppercase text-slate-900"
+                      className="block w-full pl-10 pr-3 py-2.5 border border-slate-300 rounded-md focus:outline-none focus:border-brand-500 uppercase text-slate-900"
                       placeholder="e.g. STU-XXXX-YYYY"
                       required
                     />
@@ -134,7 +171,7 @@ const PublicResults = () => {
                       id="dob"
                       value={dob}
                       onChange={handleDobChange}
-                      className="block w-full pl-10 pr-3 py-2.5 border border-slate-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-blue-500 uppercase text-slate-900"
+                      className="block w-full pl-10 pr-3 py-2.5 border border-slate-300 rounded-md focus:outline-none focus:border-brand-500 uppercase text-slate-900"
                       required
                     />
                   </div>
@@ -147,7 +184,7 @@ const PublicResults = () => {
                       id="semester"
                       value={selectedSemester}
                       onChange={(e) => setSelectedSemester(e.target.value)}
-                      className="block w-full px-3 py-2.5 border border-slate-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-slate-900 bg-white"
+                      className="block w-full px-3 py-2.5 border border-slate-300 rounded-md focus:outline-none focus:border-brand-500 text-slate-900 bg-white"
                       required
                     >
                       <option value="" disabled>Select a semester</option>
@@ -278,6 +315,8 @@ const PublicResults = () => {
               </div>
             </div>
           </div>
+        )}
+          </>
         )}
 
       </div>

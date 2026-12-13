@@ -68,6 +68,11 @@ const paymentSchema = new mongoose.Schema(
 
     notes: String,
 
+    center: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "Center"
+    },
+
     /////////////////////////////////////////////////////////////
     // COMMON FIELDS
     /////////////////////////////////////////////////////////////

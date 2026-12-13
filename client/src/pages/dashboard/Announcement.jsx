@@ -630,8 +630,7 @@ const Announcement = () => {
 
                 <select
                   className="w-full px-4 py-3 bg-white border border-slate-200 rounded-xl 
-                  focus:outline-none focus:ring-4 focus:ring-indigo-600/10 
-                  focus:border-indigo-600 transition-all font-semibold text-slate-800"
+                  focus:outline-none focus:border-brand-500 transition-all font-semibold text-slate-800"
                   value={targetRole}
                   onChange={(e) => {
                     setTargetRole(e.target.value);
@@ -656,7 +655,7 @@ const Announcement = () => {
                     Select Specific User (Optional)
                   </label>
                   <select
-                    className="w-full px-4 py-3 bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-4 focus:ring-indigo-600/10 focus:border-indigo-600 transition-all font-medium text-slate-800"
+                    className="w-full px-4 py-3 bg-white border border-slate-200 rounded-xl focus:outline-none focus:outline-none focus:border-brand-500 transition-all font-medium text-slate-800"
                     value={targetUserId}
                     onChange={(e) => setTargetUserId(e.target.value)}
                   >
@@ -675,7 +674,7 @@ const Announcement = () => {
                 <input
                   type="text"
                   placeholder="E.g., System Maintenance Schedule"
-                  className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-4 focus:ring-indigo-600/10 focus:border-indigo-600 transition-all font-semibold text-slate-900 placeholder:text-slate-400 placeholder:font-medium"
+                  className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:outline-none focus:border-brand-500 transition-all font-semibold text-slate-900 placeholder:text-slate-400 placeholder:font-medium"
                   value={title}
                   onChange={(e) => setTitle(e.target.value)}
                 />
@@ -688,7 +687,7 @@ const Announcement = () => {
                 <textarea
                   rows="4"
                   placeholder="Detail your announcement here..."
-                  className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-4 focus:ring-indigo-600/10 focus:border-indigo-600 transition-all font-medium text-slate-800 placeholder:text-slate-400 resize-none"
+                  className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:outline-none focus:border-brand-500 transition-all font-medium text-slate-800 placeholder:text-slate-400 resize-none"
                   value={message}
                   onChange={(e) => setMessage(e.target.value)}
                 />
@@ -703,7 +702,7 @@ const Announcement = () => {
                     <Calendar className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-indigo-600" size={18} />
                     <input
                       type="date"
-                      className="w-full pl-12 pr-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-4 focus:ring-indigo-600/10 focus:border-indigo-600 transition-all font-semibold text-slate-700"
+                      className="w-full pl-12 pr-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:outline-none focus:border-brand-500 transition-all font-semibold text-slate-700"
                       value={startDate}
                       onChange={(e) => setStartDate(e.target.value)}
                     />
@@ -718,7 +717,7 @@ const Announcement = () => {
                     <Calendar className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-indigo-600" size={18} />
                     <input
                       type="date"
-                      className="w-full pl-12 pr-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-4 focus:ring-indigo-600/10 focus:border-indigo-600 transition-all font-semibold text-slate-700"
+                      className="w-full pl-12 pr-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:outline-none focus:border-brand-500 transition-all font-semibold text-slate-700"
                       value={endDate}
                       onChange={(e) => setEndDate(e.target.value)}
                     />
@@ -742,7 +741,7 @@ const Announcement = () => {
                     }
                     setImages(files);
                   }}
-                  className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-4 focus:ring-indigo-600/10 focus:border-indigo-600 transition-all text-sm font-medium text-slate-700 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-xs file:font-black file:uppercase file:tracking-wider file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100"
+                  className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:outline-none focus:border-brand-500 transition-all text-sm font-medium text-slate-700 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-xs file:font-black file:uppercase file:tracking-wider file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100"
                 />
                 {isEditMode && existingImages.length > 0 && (
                   <p className="mt-2 text-xs text-slate-500">Existing attachments: {existingImages.length}. Upload new images to replace them.</p>

@@ -161,7 +161,7 @@ const ParentManagement = () => {
                     <input
                       type="text"
                       required
-                      className="w-full p-2 border rounded-lg focus:ring-2 focus:ring-blue-500"
+                      className="w-full p-2 border rounded-lg focus:outline-none focus:border-brand-500"
                       value={formData.name}
                       onChange={(e) => setFormData({ ...formData, name: e.target.value })}
                     />
@@ -172,7 +172,7 @@ const ParentManagement = () => {
                     <input
                       type="email"
                       required
-                      className="w-full p-2 border rounded-lg focus:ring-2 focus:ring-blue-500"
+                      className="w-full p-2 border rounded-lg focus:outline-none focus:border-brand-500"
                       value={formData.email}
                       onChange={(e) => setFormData({ ...formData, email: e.target.value })}
                     />
@@ -183,7 +183,7 @@ const ParentManagement = () => {
                     <input
                       type="password"
                       required
-                      className="w-full p-2 border rounded-lg focus:ring-2 focus:ring-blue-500"
+                      className="w-full p-2 border rounded-lg focus:outline-none focus:border-brand-500"
                       value={formData.password}
                       onChange={(e) => setFormData({ ...formData, password: e.target.value })}
                     />
@@ -193,7 +193,7 @@ const ParentManagement = () => {
                     <label className="block text-sm font-medium mb-1">Mobile</label>
                     <input
                       type="tel"
-                      className="w-full p-2 border rounded-lg focus:ring-2 focus:ring-blue-500"
+                      className="w-full p-2 border rounded-lg focus:outline-none focus:border-brand-500"
                       value={formData.mobile}
                       onChange={(e) => setFormData({ ...formData, mobile: e.target.value })}
                     />
