@@ -327,19 +327,28 @@ const ExamManagement = () => {
       }
     }
 
-    if (batchHasSubjectsConfigured) {
-      return subjects.filter(sub => allowedSubjectIds.includes(String(sub._id)));
-    } else {
-      return subjects.filter(sub => {
-        const matchesSemester = Number(sub.semester) === semNum;
-        if (!matchesSemester) return false;
+    const filtered = batchHasSubjectsConfigured
+      ? subjects.filter(sub => allowedSubjectIds.includes(String(sub._id)))
+      : subjects.filter(sub => {
+          const matchesSemester = Number(sub.semester) === semNum;
+          if (!matchesSemester) return false;
 
-        const subCourseIds = (sub.courses || []).map(c => String(c._id || c));
-        const legacySubCourseId = sub.course ? String(sub.course._id || sub.course) : null;
+          const subCourseIds = (sub.courses || []).map(c => String(c._id || c));
+          const legacySubCourseId = sub.course ? String(sub.course._id || sub.course) : null;
 
-        return subCourseIds.includes(String(courseId)) || legacySubCourseId === String(courseId);
-      });
-    }
+          return subCourseIds.includes(String(courseId)) || legacySubCourseId === String(courseId);
+        });
+
+    const isPractical = (sub) =>
+      (sub.type || "").toLowerCase() === "practical" ||
+      (sub.name || "").toLowerCase().includes("practical");
+
+    return [...filtered].sort((a, b) => {
+      const aPrac = isPractical(a) ? 1 : 0;
+      const bPrac = isPractical(b) ? 1 : 0;
+      if (aPrac !== bPrac) return aPrac - bPrac;
+      return (a.name || "").localeCompare(b.name || "", undefined, { numeric: true, sensitivity: "base" });
+    });
   };
 
   const getAvailableSemesters = (batchId) => {
