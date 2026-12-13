@@ -364,6 +364,13 @@ router.put('/:id', upload.single('thumbnail'), async (req, res) => {
 
     const updatedCourse = await course.save();
 
+    if (subjects && Array.isArray(updatedCourse.subjects) && updatedCourse.subjects.length > 0) {
+      await Subject.updateMany(
+        { _id: { $in: updatedCourse.subjects } },
+        { $addToSet: { courses: updatedCourse._id } }
+      );
+    }
+
     let parsedInlineSubjects = [];
     if (inlineSubjects) {
       try {
@@ -373,18 +380,22 @@ router.put('/:id', upload.single('thumbnail'), async (req, res) => {
           const newSubjectIds = [];
           for (const sub of parsedInlineSubjects) {
             if (sub._id) {
-              // Update existing subject
+              // Update existing subject and ensure course is linked
               await Subject.findByIdAndUpdate(sub._id, {
                 name: sub.name,
                 code: sub.code,
                 semester: sub.semester || 1,
-                type: sub.type || 'Theory'
+                type: sub.type || 'Theory',
+                $addToSet: { courses: updatedCourse._id }
               });
               newSubjectIds.push(sub._id);
             } else if (sub.name && sub.code) {
               // Create new subject or use existing
               let existingSub = await Subject.findOne({ code: { $regex: new RegExp(`^${sub.code}$`, 'i') } });
               if (existingSub) {
+                await Subject.findByIdAndUpdate(existingSub._id, {
+                  $addToSet: { courses: updatedCourse._id }
+                });
                 newSubjectIds.push(existingSub._id);
               } else {
                 const newSub = new Subject({
