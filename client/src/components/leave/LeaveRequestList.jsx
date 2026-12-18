@@ -147,8 +147,8 @@ const LeaveRequestList = ({ showApplyButton = true, onlyMine = false, context = 
 
   const columns = [
     { name: 'S.No', selector: (row, i) => i + 1, width: '70px', center: true },
-    { name: 'Employee', selector: row => row.employeeName, sortable: true, cell: row => <span className="font-medium text-slate-700">{row.employeeName || "Unknown"}</span> },
-    { name: 'Category', selector: row => row.mode, sortable: true, cell: row => <span className="text-slate-600">{row.mode === "permission" ? "Permission" : "Leave"}</span> },
+    { name: context === 'student' ? 'Student Name' : 'Employee', selector: row => row.employeeName, sortable: true, width: '180px', cell: row => <span className="font-medium text-slate-700">{row.employeeName || "Unknown"}</span> },
+    { name: 'Category', selector: row => row.mode, sortable: true, width: '130px', cell: row => <span className="text-slate-600">{row.mode === "permission" ? "Permission" : "Leave"}</span> },
     { name: 'Type', selector: row => row.leaveType, sortable: true },
     { 
       name: 'Leave Balance', 
@@ -202,7 +202,7 @@ const LeaveRequestList = ({ showApplyButton = true, onlyMine = false, context = 
     { name: 'Reason', selector: row => row.reason, wrap: true, cell: row => <span className="text-slate-600">{row.reason}</span> },
     { name: 'Applied Date', selector: row => row.createdAt, width: '150px', sortable: true, cell: row => <span className="text-slate-600">{new Date(row.createdAt).toLocaleDateString()}</span> },
     {
-      name: 'Range', selector: row => row.startDate, cell: row => (
+      name: 'Range', selector: row => row.startDate, width:'200px', cell: row => (
         <span className="text-slate-600">
           {row.mode === "permission" ? (
             <div>
@@ -219,7 +219,7 @@ const LeaveRequestList = ({ showApplyButton = true, onlyMine = false, context = 
       )
     },
     {
-      name: 'Status', selector: row => row.status, sortable: true, cell: row => (
+      name: 'Status', selector: row => row.status, sortable: true, width: '150px', cell: row => (
         ["admin", "center", "center-hr"].includes(user?.role?.toLowerCase()) ? (
           <div className="relative">
             <select

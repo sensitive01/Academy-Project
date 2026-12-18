@@ -307,10 +307,26 @@ router.post("/:id/assign-students", protect, async (req, res) => {
 router.post("/:id/fees", protect, async (req, res) => {
   try {
     const { centers, courses, admissionFee, scholarshipFee } = req.body;
+    const centerIds = Array.isArray(centers) ? centers : [];
+    const courseIds = Array.isArray(courses) ? courses : [];
+
+    const existing = await BatchFee.findOne({
+      batch: req.params.id,
+      centers: { $all: centerIds, $size: centerIds.length },
+      courses: { $all: courseIds, $size: courseIds.length }
+    });
+
+    if (existing) {
+      existing.admissionFee = admissionFee;
+      existing.scholarshipFee = scholarshipFee;
+      await existing.save();
+      return res.status(200).json(existing);
+    }
+
     const batchFee = await BatchFee.create({
       batch: req.params.id,
-      centers,
-      courses,
+      centers: centerIds,
+      courses: courseIds,
       admissionFee,
       scholarshipFee
     });

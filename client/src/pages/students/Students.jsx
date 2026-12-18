@@ -1932,15 +1932,6 @@ const Students = () => {
                   </div>
                 ) : (
                   <div className="flex gap-3">
-                    <button
-                      onClick={() => {
-                        const type = activeTab === "online_students" ? "online" : "center";
-                        window.open(`/student-registration?type=${type}&direct=true`, "_blank");
-                      }}
-                      className="flex items-center gap-2 px-6 py-2.5 font-bold text-white bg-brand-600 rounded-2xl shadow-lg shadow-brand-600/20 hover:bg-brand-700 transition-all active:scale-95"
-                    >
-                      <UserPlus size={18} /> Add Student
-                    </button>
                     <div className="relative group">
                       <button className="flex items-center gap-2 px-5 py-2.5 font-bold text-blue-700 bg-blue-50 border border-blue-200 rounded-2xl hover:bg-blue-100 transition-all cursor-pointer">
                         <UploadCloud size={18} /> Bulk Upload <ChevronDown size={16} />
@@ -1995,8 +1986,21 @@ const Students = () => {
           <Payroll internOnly={true} hideHeader={false} />
         </div>
       ) : activeTab === "leaves" ? (
-        <div className="bg-white rounded-3xl shadow-sm border border-slate-100 p-2 overflow-hidden">
-          <LeaveRequestList context="student" />
+        <div className="space-y-4">
+          <StudentFilterBar
+            filterCenter={filterCenter} setFilterCenter={setFilterCenter}
+            filterCourse={filterCourse} setFilterCourse={setFilterCourse}
+            filterBatch={filterBatch} setFilterBatch={setFilterBatch}
+            filterYears={filterYears} setFilterYears={setFilterYears}
+            centers={centers}
+            courses={courses.filter(c => c.type === "Center Courses")}
+            batches={batches}
+            showType={false}
+            showVendor={false}
+          />
+          <div className="bg-white rounded-3xl shadow-sm border border-slate-100 p-2 overflow-hidden">
+            <LeaveRequestList context="student" />
+          </div>
         </div>
       ) : activeTab === "parent_mgmt" ? (
         <div className="bg-white rounded-3xl shadow-sm border border-slate-100 p-2 overflow-hidden">

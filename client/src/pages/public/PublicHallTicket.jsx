@@ -5,6 +5,10 @@ import { Search, Calendar, FileText, ArrowRight, ArrowLeft, Download } from 'luc
 import logoHeader from "../../assets/RG-Academy.png";
 import logo from '../../assets/logo-2.jpeg';
 import bglrgmLogo from '../../assets/BGLRGM_logo.png';
+import logoRGModern from '../../assets/RG-MODERN-COMMUNITY-COLLEGE.png';
+import logoRGAcademy from '../../assets/RG-Academy.png';
+import logoUnicarewell from '../../assets/UNICAREWELL.png';
+import logoVocational from '../../assets/CVESW.png';
 
 const PublicHallTicket = ({ onStepChange }) => {
   const [step, setStep] = useState(1);
@@ -139,7 +143,33 @@ const PublicHallTicket = ({ onStepChange }) => {
               </div>
             </div>
           </div>
-          ) : (
+          ) : ['rgmtn', 'dr_rg_academy', 'unicarewel', 'vocational_council'].includes(activeTemplate) ? (
+          <div className="flex items-center border-b-2 border-black px-3 py-2.5 mb-0">
+            <div className="w-20 shrink-0 flex items-center justify-center">
+              <img
+                src={
+                  activeTemplate === 'rgmtn' ? logoRGModern :
+                  activeTemplate === 'dr_rg_academy' ? logoRGAcademy :
+                  activeTemplate === 'unicarewel' ? logoUnicarewell :
+                  logoVocational
+                }
+                alt="Logo"
+                className="w-20 h-auto object-contain translate-x-2"
+              />
+            </div>
+            <div className="flex-1 text-center overflow-hidden px-1">
+              <h1 className="text-[#1e3a8a] text-[19px] sm:text-[20px] font-black m-0 leading-snug uppercase whitespace-nowrap tracking-tight" style={{ fontFamily: 'Times New Roman, serif' }}>
+                {activeTemplate === 'rgmtn' ? 'RGMTN Institute Of Hospitality Management' :
+                 activeTemplate === 'dr_rg_academy' ? 'Dr.R.G Academy' :
+                 activeTemplate === 'unicarewel' ? 'UNICAREWEL Global Education & Career Solutions' :
+                 'VOCATIONAL COUNCIL'}
+              </h1>
+              <div className="text-sm font-bold mt-1 uppercase text-[#1e3a8a]">
+                EXAM HALL TICKET DEC 2026
+              </div>
+            </div>
+          </div>
+        ) : (
             <div className="flex items-center border-b-2 border-black px-4 py-2 mb-0">
               <div className="w-32 text-center p-2">
                 <img src={logo} alt="Logo" className="w-24 h-auto mx-auto" />
@@ -292,7 +322,33 @@ const PublicHallTicket = ({ onStepChange }) => {
                   >
                     {loading ? (
                       <span>Loading...</span>
-                    ) : (
+                    ) : ['rgmtn', 'dr_rg_academy', 'unicarewel', 'vocational_council'].includes(activeTemplate) ? (
+          <div className="flex items-center border-b-2 border-black px-3 py-2.5 mb-0">
+            <div className="w-20 shrink-0 flex items-center justify-center">
+              <img
+                src={
+                  activeTemplate === 'rgmtn' ? logoRGModern :
+                  activeTemplate === 'dr_rg_academy' ? logoRGAcademy :
+                  activeTemplate === 'unicarewel' ? logoUnicarewell :
+                  logoVocational
+                }
+                alt="Logo"
+                className="w-20 h-auto object-contain translate-x-2"
+              />
+            </div>
+            <div className="flex-1 text-center overflow-hidden px-1">
+              <h1 className="text-[#1e3a8a] text-[19px] sm:text-[20px] font-black m-0 leading-snug uppercase whitespace-nowrap tracking-tight" style={{ fontFamily: 'Times New Roman, serif' }}>
+                {activeTemplate === 'rgmtn' ? 'RGMTN Institute Of Hospitality Management' :
+                 activeTemplate === 'dr_rg_academy' ? 'Dr.R.G Academy' :
+                 activeTemplate === 'unicarewel' ? 'UNICAREWEL Global Education & Career Solutions' :
+                 'VOCATIONAL COUNCIL'}
+              </h1>
+              <div className="text-sm font-bold mt-1 uppercase text-[#1e3a8a]">
+                EXAM HALL TICKET DEC 2026
+              </div>
+            </div>
+          </div>
+        ) : (
                       <>
                         Download Hall Ticket <ArrowRight size={18} />
                       </>

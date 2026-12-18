@@ -42,7 +42,7 @@ const MultiSelectDropdown = ({ options, selected, onChange, placeholder }) => {
       <button 
         type="button"
         onClick={() => setIsOpen(!isOpen)}
-        className="w-full px-4 py-2.5 bg-slate-50 border border-slate-100 rounded-2xl text-sm font-semibold focus:ring-2 focus:ring-brand-500 outline-none transition-all flex items-center justify-between min-w-[140px]"
+        className="w-full px-4 py-2.5 bg-white border border-slate-300 hover:border-slate-400 rounded-2xl text-sm font-semibold shadow-sm focus:ring-2 focus:ring-brand-500 outline-none transition-all flex items-center justify-between min-w-[140px]"
       >
         <span className="truncate pr-2 text-slate-700">
           {getButtonText()}

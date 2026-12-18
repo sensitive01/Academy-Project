@@ -30,6 +30,7 @@ import {
 } from "lucide-react";
 import logo from "../../assets/logo-2.jpeg";
 import { useAuth } from "../../context/AuthContext";
+import api from "../../services/api";
 
 const NavItem = ({ item, isCollapsed, closeMobile }) => {
   const [isOpen, setIsOpen] = useState(false);
@@ -190,6 +191,23 @@ const NavItem = ({ item, isCollapsed, closeMobile }) => {
 const Sidebar = ({ isCollapsed, toggleSidebar, mobileOpen, closeMobile }) => {
   const { user } = useAuth();
   const role = user?.role?.toLowerCase();
+  const [resolvedCenter, setResolvedCenter] = useState(user?.center || null);
+
+  React.useEffect(() => {
+    if (user?.center) {
+      setResolvedCenter(user.center);
+      return;
+    }
+    if (role === "student") {
+      api.get("/auth/me")
+        .then(res => {
+          if (res.data?.center) {
+            setResolvedCenter(res.data.center);
+          }
+        })
+        .catch(() => {});
+    }
+  }, [role, user?.center]);
 
   // ================= STUDENT MENU =================
   const studentItems = [
@@ -356,7 +374,10 @@ const Sidebar = ({ isCollapsed, toggleSidebar, mobileOpen, closeMobile }) => {
   let currentNavItems = [];
 
   if (role === "student") {
-    currentNavItems = studentItems;
+    const isCenterStudent = Boolean(user?.center || resolvedCenter);
+    currentNavItems = isCenterStudent
+      ? studentItems.filter(item => !["Enroll Class", "My Learning", "Subscription"].includes(item.label))
+      : studentItems;
   } else if (role === "parent") {
     currentNavItems = parentItems;
   } else if (role === "admin" || role === "hr") {

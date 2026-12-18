@@ -2,6 +2,7 @@ const express = require('express');
 const router = express.Router();
 const { upload } = require('../config/cloudinary');
 const Student = require('../models/Student');
+const OnlineStudent = require('../models/OnlineStudent');
 const User = require('../models/User');
 const Course = require('../models/Course');
 const Vendor = require('../models/Vendor');
@@ -126,7 +127,8 @@ router.post('/public-registration', optionalProtect, publicRegistrationValidatio
     });
 
     // 2️⃣ Create Student Profile
-    const student = await Student.create({
+    const StudentModel = studentType === 'online' ? OnlineStudent : Student;
+    const student = await StudentModel.create({
       user: user._id,
       studentId: req.body.direct ? `STU-${Date.now()}` : `APP-${Date.now()}`,
       studentNameEnglish: finalName,
@@ -293,13 +295,25 @@ router.get("/", protect, async (req, res) => {
       query["enrolledCourses.course"] = { $in: coachCourseIds };
     }
 
-    const students = await Student.find(query)
-      .populate("user", "-password")
-      .populate("parent", "name email")
-      .populate("enrolledCourses.course", "title price category duration")
-      .populate("enrolledCourses.batch", "name")
-      .populate("center", "centerId name location")
-      .lean();
+    const [centerStudents, onlineStudents] = await Promise.all([
+      Student.find(query)
+        .populate("user", "-password")
+        .populate("parent", "name email")
+        .populate("enrolledCourses.course", "title price category duration")
+        .populate("enrolledCourses.batch", "name")
+        .populate("center", "centerId name location")
+        .populate("approvedBy", "name")
+        .lean(),
+      OnlineStudent.find(query)
+        .populate("user", "-password")
+        .populate("parent", "name email")
+        .populate("enrolledCourses.course", "title price category duration")
+        .populate("enrolledCourses.batch", "name")
+        .populate("center", "centerId name location")
+        .populate("approvedBy", "name")
+        .lean()
+    ]);
+    const students = [...centerStudents, ...onlineStudents];
 
     const studentIds = students.map(s => s._id);
     const fees = await StudentFee.find({ student: { $in: studentIds } }).lean();
@@ -545,7 +559,8 @@ router.put(
         const incomingFeeIds = incomingFees.filter(f => f._id).map(f => f._id);
         await StudentFee.deleteMany({
           student: student._id,
-          _id: { $nin: incomingFeeIds }
+          _id: { $nin: incomingFeeIds },
+          otherFeeType: { $nin: ['Scholarship Fee', 'Admission Fee'] }
         });
 
         // 2. Update existing fees or create new ones
@@ -647,7 +662,7 @@ router.put(
 // DELETE STUDENT (Deletes BOTH User + Student)
 // ======================================================
 const adminOrCenter = (req, res, next) => {
-  if (req.user && ['admin', 'center', 'center-hr', 'center-finance'].includes(req.user.role?.toLowerCase())) {
+  if (req.user && ['admin', 'hr', 'sub-admin', 'center', 'center-hr', 'center-finance'].includes(req.user.role?.toLowerCase())) {
     next();
   } else {
     res.status(403).json({ message: 'Not authorized: Access denied' });
@@ -777,9 +792,14 @@ router.patch('/bulk/admission-phase', protect, adminOrCenter, async (req, res) =
       return res.status(400).json({ message: 'Invalid phase' });
     }
     
+    const updateData = { admissionPhase: phase };
+    if (['admitted', 'joined'].includes(phase)) {
+      updateData.approvedBy = req.user._id;
+    }
+
     await Student.updateMany(
       { _id: { $in: ids } },
-      { admissionPhase: phase }
+      updateData
     );
     
     res.json({ message: `${ids.length} students moved to ${phase} phase` });
@@ -797,7 +817,11 @@ router.patch('/:id/admission-phase', protect, adminOrCenter, async (req, res) =>
     if (!['scholarship', 'admission', 'approval_pending', 'admitted', 'joined'].includes(phase)) {
       return res.status(400).json({ message: 'Invalid phase' });
     }
-    const student = await Student.findByIdAndUpdate(req.params.id, { admissionPhase: phase }, { new: true });
+    const updateData = { admissionPhase: phase };
+    if (['admitted', 'joined'].includes(phase)) {
+      updateData.approvedBy = req.user._id;
+    }
+    const student = await Student.findByIdAndUpdate(req.params.id, updateData, { new: true });
     res.json({ message: 'Phase updated successfully', student });
   } catch (error) {
     res.status(500).json({ message: error.message });
@@ -916,6 +940,7 @@ router.get('/admission-payments/all', protect, adminOrCenter, async (req, res) =
         ]
       })
       .populate('center', 'name location')
+      .populate('payments.approvedBy', 'name')
       .lean();
 
     let allPayments = [];
@@ -938,6 +963,7 @@ router.get('/admission-payments/all', protect, adminOrCenter, async (req, res) =
             bankReference: payment.bankReference,
             proofOfPayment: payment.proofOfPayment,
             status: payment.status,
+            approvedBy: payment.approvedBy?.name || null,
             paidAt: payment.paidAt
           });
         });

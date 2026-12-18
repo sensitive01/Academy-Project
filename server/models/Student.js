@@ -202,6 +202,10 @@ const studentSchema = new mongoose.Schema(
       type: String,
       enum: ["scholarship", "admission", "approval_pending", "admitted", "joined"],
       default: "joined" 
+    },
+    approvedBy: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "User"
     }
   },
   { timestamps: true }

@@ -19,7 +19,7 @@ import CenterStudentApprovalModal from "../../components/modals/CenterStudentApp
 import StudentProfilePage from "./StudentProfilePage";
 
 const AdmissionManagement = () => {
-  const [activeTab, setActiveTab] = useState("admission_form");
+  const [activeTab, setActiveTab] = useState("scholarship_form");
   const [selectedStudent, setSelectedStudent] = useState(null);
   const [studentMode, setStudentMode] = useState("view");
   const [students, setStudents] = useState([]);
@@ -201,7 +201,7 @@ const AdmissionManagement = () => {
 
   const scholarshipStudents = filteredStudents.filter(s => s.studentId?.startsWith('APP-') && ['scholarship', 'admission', 'approval_pending', 'admitted', 'joined'].includes(s.admissionPhase));
   const admissionStudents = filteredStudents.filter(s => s.studentId?.startsWith('APP-') && ['admission', 'approval_pending', 'admitted', 'joined'].includes(s.admissionPhase));
-  const studentApprovalStudents = filteredStudents.filter(s => s.studentId?.startsWith('APP-') && ['approval_pending'].includes(s.admissionPhase));
+  const studentApprovalStudents = filteredStudents.filter(s => s.studentId?.startsWith('APP-') && ['approval_pending', 'admitted', 'joined'].includes(s.admissionPhase));
 
   const handleUpdatePhase = (studentId, newPhase, confirmMessage) => {
     setConfirmModalConfig({
@@ -404,9 +404,13 @@ const AdmissionManagement = () => {
           isAdmitted = ['admitted', 'joined'].includes(row.admissionPhase);
         }
 
+        const label = activeTab === "student_approvals"
+          ? (isAdmitted ? "Approved" : "Pending")
+          : (isAdmitted ? "Admitted" : "Pending");
+
         return (
           <span className={`px-2 py-1 text-[10px] font-bold rounded-md ${isAdmitted ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-700'}`}>
-            {isAdmitted ? "Admitted" : "Pending"}
+            {label}
           </span>
         );
       },
@@ -462,6 +466,17 @@ const AdmissionManagement = () => {
         >
           View/Upload
         </button>
+      ),
+      width: "140px"
+    },
+    {
+      name: "Approved By",
+      selector: row => row.approvedBy?.name || "-",
+      sortable: true,
+      cell: row => (
+        <span className="text-xs font-medium text-slate-700 truncate">
+          {row.approvedBy?.name || "-"}
+        </span>
       ),
       width: "140px"
     },
@@ -547,14 +562,34 @@ const AdmissionManagement = () => {
       width: "140px"
     },
     {
+      name: "Approved By",
+      selector: row => row.approvedBy?.name || "-",
+      sortable: true,
+      cell: row => (
+        <span className="text-xs font-medium text-slate-700 truncate">
+          {row.approvedBy?.name || "-"}
+        </span>
+      ),
+      width: "140px"
+    },
+    {
       name: "Action",
       cell: row => (
-        <button
-          onClick={() => setApprovalModalData(row)}
-          className="text-brand-600 hover:text-brand-700 bg-brand-50 hover:bg-brand-100 px-4 py-2 rounded-lg text-xs font-bold whitespace-nowrap transition-colors"
-        >
-          Review & Approve
-        </button>
+        ['admitted', 'joined'].includes(row.admissionPhase) ? (
+          <button
+            onClick={() => setApprovalModalData(row)}
+            className="text-slate-700 hover:text-slate-900 bg-slate-100 hover:bg-slate-200 px-4 py-2 rounded-lg text-xs font-bold whitespace-nowrap transition-colors"
+          >
+            Edit
+          </button>
+        ) : (
+          <button
+            onClick={() => setApprovalModalData(row)}
+            className="text-brand-600 hover:text-brand-700 bg-brand-50 hover:bg-brand-100 px-4 py-2 rounded-lg text-xs font-bold whitespace-nowrap transition-colors"
+          >
+            Review & Approve
+          </button>
+        )
       ),
       width: "160px"
     }
@@ -628,28 +663,45 @@ const AdmissionManagement = () => {
         </span>
       ), width: "120px"
     },
+    {
+      name: "Approved By",
+      selector: row => row.approvedBy || "-",
+      sortable: true,
+      cell: row => (
+        <span className="text-xs font-medium text-slate-700 truncate">
+          {row.approvedBy || "-"}
+        </span>
+      ),
+      width: "140px"
+    },
     { name: "Date", selector: row => new Date(row.paidAt).getTime(), sortable: true, format: row => new Date(row.paidAt).toLocaleDateString(), width: "120px" }
   ];
 
   const approvalColumns = [
-    ...paymentColumns.filter(c => c.name !== 'Status'),
+    ...paymentColumns.filter(c => c.name !== 'Status' && c.name !== 'Approved By'),
     {
       name: "Action",
       cell: row => (
-        <div className="flex items-center gap-2">
-          <button
-            onClick={() => handleUpdatePaymentStatus(row.studentFeeId, row.paymentId, 'Approved')}
-            className="px-3 py-1 bg-brand-600 text-white rounded text-xs font-bold hover:bg-brand-700 transition-colors"
-          >
-            Approve
-          </button>
-          <button
-            onClick={() => handleUpdatePaymentStatus(row.studentFeeId, row.paymentId, 'Rejected')}
-            className="px-3 py-1 bg-rose-50 text-rose-600 rounded text-xs font-bold hover:bg-rose-100 transition-colors"
-          >
-            Reject
-          </button>
-        </div>
+        row.status === 'Pending' ? (
+          <div className="flex items-center gap-2">
+            <button
+              onClick={() => handleUpdatePaymentStatus(row.studentFeeId, row.paymentId, 'Approved')}
+              className="px-3 py-1 bg-brand-600 text-white rounded text-xs font-bold hover:bg-brand-700 transition-colors"
+            >
+              Approve
+            </button>
+            <button
+              onClick={() => handleUpdatePaymentStatus(row.studentFeeId, row.paymentId, 'Rejected')}
+              className="px-3 py-1 bg-rose-50 text-rose-600 rounded text-xs font-bold hover:bg-rose-100 transition-colors"
+            >
+              Reject
+            </button>
+          </div>
+        ) : (
+          <span className={`px-2 py-1 rounded text-xs font-bold ${row.status === 'Approved' ? 'bg-emerald-100 text-emerald-700' : 'bg-red-100 text-red-700'}`}>
+            {row.status}
+          </span>
+        )
       ),
       width: "180px"
     }
@@ -1079,7 +1131,7 @@ const AdmissionManagement = () => {
             <div className="bg-white rounded-3xl border border-slate-100 shadow-sm overflow-visible">
               <CustomDataTable
                 columns={approvalColumns}
-                data={filteredPayments.filter(p => p.status === 'Pending')}
+                data={filteredPayments}
                 progressPending={paymentsLoading}
                 progressComponent={<div className="p-12"><Loading /></div>}
                 search={search}

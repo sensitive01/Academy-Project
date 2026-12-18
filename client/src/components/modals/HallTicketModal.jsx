@@ -2,6 +2,10 @@ import React, { useRef, useState } from 'react';
 import { X, Printer, ChevronLeft, ChevronRight } from 'lucide-react';
 import logo from '../../assets/logo-2.jpeg';
 import bglrgmLogo from '../../assets/BGLRGM_logo.png';
+import logoRGModern from '../../assets/RG-MODERN-COMMUNITY-COLLEGE.png';
+import logoRGAcademy from '../../assets/RG-Academy.png';
+import logoUnicarewell from '../../assets/UNICAREWELL.png';
+import logoVocational from '../../assets/CVESW.png';
 
 const HallTicketModal = ({ students, exam, template = 'rg_modern', onClose }) => {
   const printRef = useRef();
@@ -89,6 +93,32 @@ const HallTicketModal = ({ students, exam, template = 'rg_modern', onClose }) =>
             <div className="flex-1 text-center overflow-hidden px-1">
               <h1 className="text-[#1e3a8a] text-[19px] sm:text-[20px] font-black m-0 leading-snug uppercase whitespace-nowrap tracking-tight" style={{ fontFamily: 'Times New Roman, serif' }}>
                 BGLRGM Institute Of Vocational Education Training
+              </h1>
+              <div className="text-sm font-bold mt-1 uppercase text-[#1e3a8a]">
+                EXAM HALL TICKET DEC 2026
+              </div>
+            </div>
+          </div>
+        ) : ['rgmtn', 'dr_rg_academy', 'unicarewel', 'vocational_council'].includes(selectedTemplate) ? (
+          <div className="flex items-center border-b-2 border-black px-3 py-2.5 mb-0">
+            <div className="w-20 shrink-0 flex items-center justify-center">
+              <img
+                src={
+                  selectedTemplate === 'rgmtn' ? logoRGModern :
+                  selectedTemplate === 'dr_rg_academy' ? logoRGAcademy :
+                  selectedTemplate === 'unicarewel' ? logoUnicarewell :
+                  logoVocational
+                }
+                alt="Logo"
+                className="w-20 h-auto object-contain translate-x-2"
+              />
+            </div>
+            <div className="flex-1 text-center overflow-hidden px-1">
+              <h1 className="text-[#1e3a8a] text-[19px] sm:text-[20px] font-black m-0 leading-snug uppercase whitespace-nowrap tracking-tight" style={{ fontFamily: 'Times New Roman, serif' }}>
+                {selectedTemplate === 'rgmtn' ? 'RGMTN Institute Of Hospitality Management' :
+                 selectedTemplate === 'dr_rg_academy' ? 'Dr.R.G Academy' :
+                 selectedTemplate === 'unicarewel' ? 'UNICAREWEL Global Education & Career Solutions' :
+                 'VOCATIONAL COUNCIL'}
               </h1>
               <div className="text-sm font-bold mt-1 uppercase text-[#1e3a8a]">
                 EXAM HALL TICKET DEC 2026
@@ -242,6 +272,10 @@ const HallTicketModal = ({ students, exam, template = 'rg_modern', onClose }) =>
               >
                 <option value="rg_modern">RG Modern Community</option>
                 <option value="bglrgm">BGLRGM</option>
+                <option value="rgmtn">RGMTN</option>
+                <option value="dr_rg_academy">Dr.R.G Academy</option>
+                <option value="unicarewel">UNICAREWEL</option>
+                <option value="vocational_council">Vocational Council</option>
               </select>
             </div>
             <button

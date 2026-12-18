@@ -50,6 +50,7 @@ router.post('/google', googleAuthValidation, validate, async (req, res) => {
         }
 
         // Check if user is blocked
+        let studentCenter = null;
         if (['coach', 'hr', 'employee'].includes(user.role)) {
             const Employee = require('../models/Employee');
             const employee = await Employee.findOne({ user: user._id });
@@ -62,6 +63,9 @@ router.post('/google', googleAuthValidation, validate, async (req, res) => {
             if (student && student.status === 'inactive') {
                 return res.status(403).json({ message: 'Your account has been blocked by the administration. Please contact support.' });
             }
+            if (student && student.center) {
+                studentCenter = student.center;
+            }
         }
 
         res.json({
@@ -69,7 +73,7 @@ router.post('/google', googleAuthValidation, validate, async (req, res) => {
             name: user.name,
             email: user.email,
             role: user.role,
-            center: user.center,
+            center: user.center || studentCenter,
             profilePic: user.profilePic,
             token: generateToken(user._id, user.role),
         });
@@ -287,13 +291,21 @@ router.post('/2fa/disable', protect, async (req, res) => {
 router.get('/me', protect, async (req, res) => {
     try {
         const user = await User.findById(req.user._id).populate("center", "name location");
+        let resolvedCenter = user.center;
+        if (!resolvedCenter && user.role === 'student') {
+            const Student = require('../models/Student');
+            const student = await Student.findOne({ user: user._id }).populate("center", "name location");
+            if (student && student.center) {
+                resolvedCenter = student.center;
+            }
+        }
         res.json({
             _id: user._id,
             name: user.name,
             email: user.email,
             mobile: user.mobile,
             role: user.role,
-            center: user.center,
+            center: resolvedCenter,
             profilePic: user.profilePic,
             isTwoFactorEnabled: user.isTwoFactorEnabled,
         });

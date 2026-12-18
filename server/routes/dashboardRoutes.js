@@ -5,6 +5,7 @@ const Course = require("../models/Course");
 const Payment = require("../models/Payment");
 const Attendance = require("../models/Attendance");
 const Announcement = require("../models/Announcement");
+const Employee = require("../models/Employee");
 
 const { protect } = require("../middleware/authMiddleware");
 
@@ -72,11 +73,24 @@ router.get("/", protect, async (req, res) => {
     const payments = await Payment.find(revenueQuery);
     const totalRevenue = payments.reduce((sum, p) => sum + (p.amount || 0), 0);
 
+    // Total employees
+    let employeeQuery = {};
+    if (["center", "center-hr", "center-finance"].includes(req.user.role?.toLowerCase()) && req.user.center) {
+      employeeQuery.center = req.user.center;
+    }
+    if (req.query.month && req.query.year) {
+      const m = parseInt(req.query.month);
+      const y = parseInt(req.query.year);
+      employeeQuery.createdAt = { $gte: new Date(y, m - 1, 1), $lte: new Date(y, m, 0, 23, 59, 59, 999) };
+    }
+    const totalEmployees = await Employee.countDocuments(employeeQuery);
+
     res.json({
       totalStudents,
       activeCourses,
       totalRevenue,
-      totalEnrollments
+      totalEnrollments,
+      totalEmployees
     });
   } catch (err) {
     console.error(err);

@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from "react";
 import ReactDOM from "react-dom";
 import { Link, useNavigate } from "react-router-dom";
-import { Plus, Trash2, Edit, FileText, Calendar, BookOpen, MapPin, X, CheckSquare, Layers, Download, Upload, FileArchive, DollarSign, ArrowLeft } from "lucide-react";
+import { Plus, Trash2, Edit, FileText, Calendar, BookOpen, MapPin, X, CheckSquare, Layers, Download, Upload, FileArchive, DollarSign, ArrowLeft, ChevronDown } from "lucide-react";
 import api from "../../services/api";
 import toast from "react-hot-toast";
 import CustomDataTable from "../../components/common/DataTable";
@@ -99,6 +99,7 @@ const ExamManagement = () => {
   const [showHallTicketModal, setShowHallTicketModal] = useState(false);
   const [showPaymentModal, setShowPaymentModal] = useState(false);
   const [showBulkUploadPreviewModal, setShowBulkUploadPreviewModal] = useState(false);
+  const [showBulkMenu, setShowBulkMenu] = useState(false);
   const [bulkPreviewData, setBulkPreviewData] = useState([]);
   const [missingStudentsData, setMissingStudentsData] = useState([]);
   const [uploadProgress, setUploadProgress] = useState({ isUploading: false, current: 0, total: 0 });
@@ -1884,17 +1885,11 @@ const ExamManagement = () => {
   };
 
   if (templateSelectionTarget) {
-    const activeTemplatesList = templateSelectionTarget.type === 'hall-ticket'
-      ? [
-          { id: 'rg_modern', name: 'RG MODERN COMMUNITY COLLEGE' },
-          { id: 'bglrgm', name: 'BGLRGM Institute Of Vocational Education Training (OPC) Private Limited' }
-        ]
-      : templates;
-
     return (
       <div className="p-6 max-w-7xl mx-auto">
         <TemplateSelector
-          templates={activeTemplatesList}
+          mode={templateSelectionTarget.type === 'hall-ticket' ? 'hall-ticket' : 'marksheet'}
+          templates={templates}
           selectedTemplate={templateSelectionTarget.selectedTemplateId || templateSelectionTarget.data.template || "rg_modern"}
           onSelect={(id) => setTemplateSelectionTarget({ ...templateSelectionTarget, selectedTemplateId: id })}
           onPreview={handleTemplatePreview}
@@ -1953,15 +1948,43 @@ const ExamManagement = () => {
             )}
             {isAdmin && activeTab === "marks" && (
               <>
-                <button onClick={() => setShowSampleCsvModal(true)} className="bg-slate-100 text-slate-700 px-4 py-2 rounded-xl flex items-center gap-2 hover:bg-slate-200 transition-all font-bold">
-                  <Download size={20} /> Sample CSV
-                </button>
-                <button onClick={() => fileInputRef.current?.click()} className="bg-indigo-600 text-white px-4 py-2 rounded-xl flex items-center gap-2 hover:bg-indigo-700 transition-all shadow-lg shadow-indigo-600/20 font-bold">
-                  <Upload size={20} /> Bulk Upload
-                </button>
-                <button onClick={() => navigate('/dashboard/bulk-history', { state: { module: 'Marks' } })} className="bg-slate-100 text-slate-700 px-4 py-2 rounded-xl flex items-center gap-2 hover:bg-slate-200 transition-all font-bold">
-                  <FileText size={20} /> View History
-                </button>
+                <div className="relative">
+                  <button
+                    type="button"
+                    onClick={() => setShowBulkMenu(prev => !prev)}
+                    className="bg-indigo-600 text-white px-4 py-2 rounded-xl flex items-center gap-2 hover:bg-indigo-700 transition-all shadow-lg shadow-indigo-600/20 font-bold"
+                  >
+                    <Upload size={18} /> Bulk Actions <ChevronDown size={16} className={`transition-transform duration-200 ${showBulkMenu ? 'rotate-180' : ''}`} />
+                  </button>
+                  {showBulkMenu && (
+                    <>
+                      <div className="fixed inset-0 z-40" onClick={() => setShowBulkMenu(false)} />
+                      <div className="absolute right-0 mt-2 w-48 bg-white rounded-xl shadow-xl border border-slate-100 py-1.5 z-50 animate-in fade-in zoom-in-95 duration-150">
+                        <button
+                          type="button"
+                          onClick={() => { setShowBulkMenu(false); setShowSampleCsvModal(true); }}
+                          className="w-full px-4 py-2.5 text-left text-sm font-semibold text-slate-700 hover:bg-slate-50 flex items-center gap-2.5 transition-colors"
+                        >
+                          <Download size={16} className="text-slate-500" /> Sample CSV
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => { setShowBulkMenu(false); fileInputRef.current?.click(); }}
+                          className="w-full px-4 py-2.5 text-left text-sm font-semibold text-indigo-600 hover:bg-indigo-50 flex items-center gap-2.5 transition-colors"
+                        >
+                          <Upload size={16} className="text-indigo-600" /> Bulk Upload
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => { setShowBulkMenu(false); navigate('/dashboard/bulk-history', { state: { module: 'Marks' } }); }}
+                          className="w-full px-4 py-2.5 text-left text-sm font-semibold text-slate-700 hover:bg-slate-50 flex items-center gap-2.5 transition-colors"
+                        >
+                          <FileText size={16} className="text-slate-500" /> View History
+                        </button>
+                      </div>
+                    </>
+                  )}
+                </div>
                 <input type="file" accept=".xlsx, .xls, .csv" className="hidden" ref={fileInputRef} onChange={handleBulkUpload} />
                 <button onClick={() => openMarkModal()} className="bg-brand-600 text-white px-4 py-2 rounded-xl flex items-center gap-2 hover:bg-brand-700 transition-all shadow-lg shadow-brand-600/20 font-bold">
                   <Plus size={20} /> Upload Result

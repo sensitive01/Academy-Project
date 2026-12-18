@@ -238,7 +238,7 @@ const StudentRegistration = () => {
   };
 
   const getFilteredBatches = () => {
-    const selectedCenterId = (user?.role === 'center' || user?.role === 'hr') ? user.center : formData.center;
+    const selectedCenterId = ['center', 'center-hr', 'center-finance'].includes(user?.role?.toLowerCase()) ? user.center : formData.center;
     if (!selectedCenterId) return [];
     
     const centerIdStr = typeof selectedCenterId === 'object' 
@@ -302,12 +302,14 @@ const StudentRegistration = () => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    if (currentStep < 4) return;
     if (loading || isSubmittingRef.current) return;
     isSubmittingRef.current = true;
     setSubmitAttempted(true);
     setLoading(true);
 
     if (!declaration) {
+      toast.error("Please accept the declaration to continue.");
       setLoading(false);
       isSubmittingRef.current = false;
       return;
@@ -526,7 +528,7 @@ const StudentRegistration = () => {
                   <SelectBox label="Year" name="year" value={formData.year} onChange={handleChange} options={["1st Year", "2nd Year", "3rd Year", "4th Year"]} />
                   
                   {registrationType !== 'online' && (
-                    <SelectBox label="Select Center" name="center" value={formData.center} onChange={handleChange} options={centers.map(c => ({ value: c._id, label: `${c.name} - ${c.location}` }))} isObjectOptions disabled={(user?.role === 'center' || user?.role === 'hr')} />
+                    <SelectBox label="Select Center" name="center" value={formData.center} onChange={handleChange} options={centers.map(c => ({ value: c._id, label: `${c.name} - ${c.location}` }))} isObjectOptions disabled={['center', 'center-hr', 'center-finance'].includes(user?.role?.toLowerCase())} />
                   )}
 
                   <SelectBox 
@@ -611,43 +613,10 @@ const StudentRegistration = () => {
                             name="email"
                             value={formData.email}
                             onChange={handleChange}
-                            disabled={isEmailVerified || (otpSent && !isEmailVerified)}
-                            className={`w-full pl-10 pr-24 py-2 bg-slate-50 border-2 border-transparent rounded-lg outline-none transition-all text-[12px] font-bold text-slate-900 focus:bg-white focus:border-brand-700 
-                              ${isEmailVerified ? "border-green-500/30 bg-green-50/30 text-green-700" : ""} 
-                              ${(otpSent && !isEmailVerified) ? "opacity-70 bg-slate-100" : ""}`}
+                            className="w-full pl-10 pr-4 py-2 bg-slate-50 border-2 border-transparent rounded-lg outline-none transition-all text-[12px] font-bold text-slate-900 focus:bg-white focus:border-brand-700"
                             placeholder="email@example.com"
                           />
-                          <Mail className={`absolute left-4 size-5 ${isEmailVerified ? "text-green-500" : "text-slate-400"}`} />
-
-                          <div className="absolute right-2 flex gap-1">
-                            {!isEmailVerified && !otpSent && (
-                              <button
-                                type="button"
-                                onClick={handleSendOtp}
-                                disabled={sendingOtp}
-                                className="px-5 py-3 rounded-xl bg-brand-700 text-white text-[9px] font-black tracking-widest hover:bg-brand-800 transition-all shadow-lg shadow-brand-700/20 active:scale-95 disabled:opacity-50"
-                              >
-                                {sendingOtp ? "Sending..." : "Verify"}
-                              </button>
-                            )}
-
-                            {isEmailVerified && (
-                              <div className="flex items-center gap-1.5 px-4 py-2.5 bg-green-500 text-white rounded-xl shadow-lg shadow-green-500/20 animate-in zoom-in duration-300">
-                                <CheckCircle size={14} />
-                                <span className="text-[9px] font-black tracking-widest">Verified</span>
-                              </div>
-                            )}
-
-                            {otpSent && !isEmailVerified && (
-                              <button
-                                type="button"
-                                onClick={() => { setOtpSent(false); setOtp(""); }}
-                                className="px-4 py-2.5 text-[9px] font-black tracking-widest text-slate-400 hover:text-brand-700 transition-colors"
-                              >
-                                Change
-                              </button>
-                            )}
-                          </div>
+                          <Mail className="absolute left-4 size-5 text-slate-400" />
                         </div>
                       </div>
 
@@ -1081,7 +1050,7 @@ const StudentRegistration = () => {
                   <SelectBox label="Year" name="year" value={formData.year} onChange={handleChange} options={["1st Year", "2nd Year", "3rd Year", "4th Year"]} />
                   
                   {registrationType !== 'online' && (
-                    <SelectBox label="Select Center" name="center" value={formData.center} onChange={handleChange} options={centers.map(c => ({ value: c._id, label: `${c.name} - ${c.location}` }))} isObjectOptions disabled={(user?.role === 'center' || user?.role === 'hr')} />
+                    <SelectBox label="Select Center" name="center" value={formData.center} onChange={handleChange} options={centers.map(c => ({ value: c._id, label: `${c.name} - ${c.location}` }))} isObjectOptions disabled={['center', 'center-hr', 'center-finance'].includes(user?.role?.toLowerCase())} />
                   )}
                   
                   <SelectBox 
@@ -1264,11 +1233,11 @@ const StudentRegistration = () => {
               <div className="flex flex-wrap justify-end gap-4 w-full md:w-auto">
                 {(() => {
                   return currentStep < 4 ? (
-                    <button type="button" onClick={nextStep} className="w-full md:w-auto flex items-center justify-center gap-3 bg-slate-900 text-white px-8 py-4 rounded-xl font-black text-[10px] tracking-widest hover:bg-black transition-all shadow-xl shadow-slate-200 group transform hover:scale-[1.02] active:scale-95">
+                    <button key="next-step-btn" type="button" onClick={nextStep} className="w-full md:w-auto flex items-center justify-center gap-3 bg-slate-900 text-white px-8 py-4 rounded-xl font-black text-[10px] tracking-widest hover:bg-black transition-all shadow-xl shadow-slate-200 group transform hover:scale-[1.02] active:scale-95">
                       Next Step <ArrowRight size={18} className="group-hover:translate-x-1 transition-transform" />
                     </button>
                   ) : (
-                    <button type="submit" disabled={loading} className="w-full md:w-auto flex items-center justify-center gap-3 bg-brand-700 text-white px-10 py-4 rounded-xl font-black text-[10px] tracking-[0.2em] hover:bg-brand-800 transition-all shadow-xl shadow-brand-900/30 disabled:opacity-50 hover:shadow-brand-700/40">
+                    <button key="submit-app-btn" type="submit" disabled={loading} className="w-full md:w-auto flex items-center justify-center gap-3 bg-brand-700 text-white px-10 py-4 rounded-xl font-black text-[10px] tracking-[0.2em] hover:bg-brand-800 transition-all shadow-xl shadow-brand-900/30 disabled:opacity-50 hover:shadow-brand-700/40">
                       {loading ? "Processing..." : "Complete Application"} <CheckCircle size={20} />
                     </button>
                   );

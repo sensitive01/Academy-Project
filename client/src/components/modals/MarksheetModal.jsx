@@ -398,14 +398,14 @@ const MarksheetModal = forwardRef(({ data, onClose, template, inline = false, ti
                     <div className="flex pb-0 min-h-[65px] items-center justify-between w-full mt-1 ">
                       {/* Left Logo */}
                       <div className={`shrink-0 flex justify-start items-center ${template?.id === 'dr_rg_academy' ? 'w-[100px] -ml-2' : 'w-[90px]'}`}>
-                        <img src={getTemplateLogo(template?.id)} alt="Institution Logo" className={`${template?.id === 'dr_rg_academy' ? 'w-[100px] h-[100px]' : 'w-20 h-20'} object-contain`} />
+                        <img src={getTemplateLogo(template?.id)} alt="Institution Logo" className={`${template?.id === 'dr_rg_academy' ? 'w-[100px] h-[100px] translate-x-4' : template?.id === 'unicarewel' ? 'w-20 h-20 translate-x-3 scale-125' : 'w-20 h-20'} object-contain`} />
                       </div>
 
                       {/* Center Text */}
-                      <div className="flex-1 text-center flex flex-col justify-center px-2">
+                      <div className={`flex-1 text-center flex flex-col justify-center px-2 ${template?.id === 'dr_rg_academy' ? 'translate-x-4' : ''}`}>
                         {template?.id === 'dr_rg_academy' ? (
                           <>
-                            <h1 className="text-black text-[36px] font-extrabold m-0 tracking-wide leading-tight whitespace-nowrap" style={{ fontFamily: 'Times New Roman, serif' }}>Dr.R.G Academy</h1>
+                            <h1 className="text-black text-[42px] font-extrabold m-0 tracking-wide leading-tight whitespace-nowrap" style={{ fontFamily: 'Times New Roman, serif' }}>Dr.R.G Academy</h1>
                             <p className="text-black text-[10.5px] m-0 mt-1 font-bold whitespace-nowrap">Autonomous National Vocational Skill Development Institution Registered Under MCA</p>
                             <p className="text-[18px] font-black m-0 mt-1 tracking-widest uppercase text-black">GOVERNMENT OF INDIA</p>
                           </>
@@ -413,7 +413,7 @@ const MarksheetModal = forwardRef(({ data, onClose, template, inline = false, ti
                           <>
                             {['bglrgm', 'rgmtn', 'unicarewel'].includes(template?.id) ? (
                               <>
-                                <h1 className={`text-black font-extrabold m-0 tracking-wide leading-tight whitespace-nowrap ${template.id === 'rgmtn' ? 'text-[23px]' : 'text-[20px]'}`} style={{ fontFamily: 'Times New Roman, serif' }}>
+                                <h1 className={`text-black font-extrabold m-0 tracking-wide leading-tight whitespace-nowrap ${template.id === 'bglrgm' ? 'text-[25px]' : template.id === 'rgmtn' ? 'text-[29px]' : template.id === 'unicarewel' ? 'text-[25px]' : 'text-[20px]'}`} style={{ fontFamily: 'Times New Roman, serif' }}>
                                   {template.id === 'bglrgm' ? 'BGLRGM Institute Of Vocational Education Training' :
                                     template.id === 'rgmtn' ? 'RGMTN Institute Of Hospitality Management' :
                                       'UNICAREWEL Global Education & Career Solutions'}
@@ -422,7 +422,7 @@ const MarksheetModal = forwardRef(({ data, onClose, template, inline = false, ti
                                 <p className="text-[18px] font-black m-0 mt-1 tracking-widest uppercase text-black">GOVERNMENT OF INDIA</p>
                               </>
                             ) : (
-                              <h1 className="text-black text-[24px] font-extrabold m-0 tracking-wide leading-tight whitespace-nowrap" style={{ fontFamily: 'Times New Roman, serif' }}>{getFullTemplateName(template)}</h1>
+                              <h1 className={`text-black font-extrabold m-0 tracking-wide leading-tight whitespace-nowrap ${template?.id === 'rg_modern' ? 'text-[32px]' : 'text-[24px]'}`} style={{ fontFamily: 'Times New Roman, serif' }}>{getFullTemplateName(template)}</h1>
                             )}
 
                             {/* Show full address block for RG Modern */}

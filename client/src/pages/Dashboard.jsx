@@ -14,6 +14,7 @@ import {
   Award,
   FileText,
   Calendar,
+  Briefcase,
   Megaphone,
 } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
@@ -128,23 +129,22 @@ const [stats, setStats] = React.useState({
   activeCourses: 0,
   totalRevenue: 0,
   totalEnrollments: 0,
+  totalEmployees: 0,
   loading: true,
 });
 
-const [selectedMonth, setSelectedMonth] = React.useState(() => {
-  const now = new Date();
-  return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
-});
+const [selectedMonth, setSelectedMonth] = React.useState("");
 
   const fetchStats = async () => {
     try {
-      const [year, month] = selectedMonth.split("-");
-      const { data } = await api.get(`/dashboard-stats?month=${month}&year=${year}`);
+      const query = selectedMonth ? `?month=${selectedMonth.split("-")[1]}&year=${selectedMonth.split("-")[0]}` : "";
+      const { data } = await api.get(`/dashboard-stats${query}`);
       setStats({
         totalStudents: data.totalStudents,
         activeCourses: data.activeCourses,
         totalRevenue: data.totalRevenue,
         totalEnrollments: data.totalEnrollments,
+        totalEmployees: data.totalEmployees || 0,
         loading: false,
       });
     } catch (err) {
@@ -155,8 +155,8 @@ const [selectedMonth, setSelectedMonth] = React.useState(() => {
 
   const fetchStudents = async () => {
     try {
-      const [year, month] = selectedMonth.split("-");
-      const { data } = await api.get(`/dashboard-stats/recent-students?month=${month}&year=${year}`);
+      const query = selectedMonth ? `?month=${selectedMonth.split("-")[1]}&year=${selectedMonth.split("-")[0]}` : "";
+      const { data } = await api.get(`/dashboard-stats/recent-students${query}`);
       setStudents(data);
     } catch (err) {
       console.error("Failed to fetch students", err);
@@ -165,8 +165,8 @@ const [selectedMonth, setSelectedMonth] = React.useState(() => {
 
   const fetchEnrollments = async () => {
     try {
-      const [year, month] = selectedMonth.split("-");
-      const { data } = await api.get(`/dashboard-stats/recent-enrollments?month=${month}&year=${year}`);
+      const query = selectedMonth ? `?month=${selectedMonth.split("-")[1]}&year=${selectedMonth.split("-")[0]}` : "";
+      const { data } = await api.get(`/dashboard-stats/recent-enrollments${query}`);
       setEnrollments(data);
     } catch (err) {
       console.error("Failed to fetch enrollments", err);
@@ -676,6 +676,15 @@ const [selectedMonth, setSelectedMonth] = React.useState(() => {
               value={selectedMonth}
               onChange={(e) => setSelectedMonth(e.target.value)}
             />
+            {selectedMonth && (
+              <button
+                type="button"
+                onClick={() => setSelectedMonth("")}
+                className="text-xs font-bold text-red-600 hover:text-red-700 px-2 py-1 bg-red-50 rounded-lg transition-colors"
+              >
+                All Time
+              </button>
+            )}
           </div>
           <div className="flex items-center gap-3">
             <span className="text-sm text-slate-500 bg-white px-3 py-1.5 rounded-full border border-slate-200 shadow-sm flex items-center gap-2">
@@ -719,10 +728,10 @@ const [selectedMonth, setSelectedMonth] = React.useState(() => {
             color: "purple",
           },
           {
-            label: "Course Enrollments",
-            value: (stats.totalEnrollments || 0).toLocaleString(),
-            icon: CheckCircle,
-            change: "Total course seats",
+            label: "Total Employees",
+            value: (stats.totalEmployees || 0).toLocaleString(),
+            icon: Briefcase,
+            change: "Staff & coaches",
             trend: "neutral",
             color: "orange",
           },

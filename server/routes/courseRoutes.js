@@ -1,6 +1,7 @@
 const express = require('express');
 const router = express.Router();
 const Course = require('../models/Course');
+const OnlineCourse = require('../models/OnlineCourse');
 const Student = require('../models/Student');
 const { upload } = require('../config/cloudinary');
 const fs = require('fs');
@@ -19,8 +20,11 @@ const log = (msg) => {
 // @route   GET /api/courses
 router.get('/', async (req, res) => {
   try {
-    const courses = await Course.find({}).populate('instructor', 'name').populate('subjects');
-    res.json(courses);
+    const [courses, onlineCourses] = await Promise.all([
+      Course.find({}).populate('instructor', 'name').populate('subjects'),
+      OnlineCourse.find({}).populate('instructor', 'name').populate('subjects')
+    ]);
+    res.json([...courses, ...onlineCourses]);
   } catch (error) {
     res.status(500).json({ message: 'Server Error' });
   }
@@ -99,7 +103,8 @@ router.get('/available', protect, async (req, res) => {
 // @access  Public
 router.get('/:id', async (req, res) => {
   try {
-    const course = await Course.findById(req.params.id).populate('instructor', 'name').populate('subjects');
+    const course = await Course.findById(req.params.id).populate('instructor', 'name').populate('subjects')
+      || await OnlineCourse.findById(req.params.id).populate('instructor', 'name').populate('subjects');
     if (course) {
       res.json(course);
     } else {
@@ -115,7 +120,7 @@ router.get('/:id', async (req, res) => {
 router.post('/:id/enroll', protect, async (req, res) => {
   try {
     const { studentId } = req.body;
-    const course = await Course.findById(req.params.id);
+    const course = await Course.findById(req.params.id) || await OnlineCourse.findById(req.params.id);
     if (!course) return res.status(404).json({ message: "Course not found" });
 
     let student;
@@ -149,7 +154,7 @@ router.post('/:id/enroll', protect, async (req, res) => {
 router.post('/:id/enroll-free', protect, async (req, res) => {
   try {
     const { studentId } = req.body;
-    const course = await Course.findById(req.params.id);
+    const course = await Course.findById(req.params.id) || await OnlineCourse.findById(req.params.id);
     if (!course) return res.status(404).json({ message: "Course not found" });
     if (course.price !== 0) return res.status(400).json({ message: "Not a free course" });
 
@@ -204,9 +209,8 @@ router.post('/', (req, res, next) => {
     }
 
     if (trimmedCourseId) {
-      const existingCourse = await Course.findOne({
-        courseId: { $regex: new RegExp(`^${trimmedCourseId.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`, 'i') }
-      });
+      const idRegex = { $regex: new RegExp(`^${trimmedCourseId.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`, 'i') };
+      const existingCourse = await Course.findOne({ courseId: idRegex }) || await OnlineCourse.findOne({ courseId: idRegex });
       if (existingCourse) {
         return res.status(400).json({ message: `Course ID "${trimmedCourseId}" already exists. Please choose a unique Course ID.` });
       }
@@ -234,7 +238,8 @@ router.post('/', (req, res, next) => {
       return res.status(400).json({ message: 'Instructor ID is required' });
     }
 
-    const course = new Course({
+    const CourseModel = type === 'Online Courses' ? OnlineCourse : Course;
+    const course = new CourseModel({
       ...(trimmedCourseId ? { courseId: trimmedCourseId } : {}),
       title,
       description,
@@ -302,7 +307,7 @@ router.post('/', (req, res, next) => {
 // @route   PUT /api/courses/:id
 router.put('/:id', upload.single('thumbnail'), async (req, res) => {
   try {
-    const course = await Course.findById(req.params.id);
+    const course = await Course.findById(req.params.id) || await OnlineCourse.findById(req.params.id);
     if (!course) return res.status(404).json({ message: 'Course not found' });
 
     const { title, description, instructor, price, category, level, duration, durationUnit, syllabus, isActive, lessons, subjects, type, inlineSubjects, courseId } = req.body;
@@ -429,7 +434,7 @@ router.put('/:id', upload.single('thumbnail'), async (req, res) => {
 // @route   PATCH /api/courses/:id/status
 router.patch('/:id/status', async (req, res) => {
   try {
-    const course = await Course.findById(req.params.id);
+    const course = await Course.findById(req.params.id) || await OnlineCourse.findById(req.params.id);
     if (!course) return res.status(404).json({ message: 'Course not found' });
 
     course.isActive = !course.isActive;
@@ -445,7 +450,7 @@ router.patch('/:id/status', async (req, res) => {
 // @route   DELETE /api/courses/:id
 router.delete('/:id', async (req, res) => {
   try {
-    const course = await Course.findById(req.params.id);
+    const course = await Course.findById(req.params.id) || await OnlineCourse.findById(req.params.id);
 
     if (course) {
       await course.deleteOne();
@@ -540,7 +545,7 @@ router.post('/:id/progress', protect, async (req, res) => {
 router.post('/:id/feedback', protect, async (req, res) => {
   try {
     const { rating, comment, isAnonymous } = req.body;
-    const course = await Course.findById(req.params.id);
+    const course = await Course.findById(req.params.id) || await OnlineCourse.findById(req.params.id);
 
     if (!course) {
       return res.status(404).json({ message: "Course not found" });
