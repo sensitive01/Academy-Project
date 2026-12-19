@@ -176,13 +176,6 @@ const BatchProgressTab = () => {
           <h2 className="text-lg font-bold text-gray-900">Upload Progress Overview</h2>
           <p className="text-sm text-gray-500">Track result upload status across all batches</p>
         </div>
-        <button
-          onClick={handleExport}
-          className="flex items-center gap-2 px-4 py-2 bg-brand-50 text-brand-600 rounded-lg hover:bg-brand-100 transition-colors text-sm font-medium"
-        >
-          <Download size={16} />
-          Export to Excel
-        </button>
       </div>
 
       <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-4">
@@ -194,14 +187,23 @@ const BatchProgressTab = () => {
           search={search}
           setSearch={setSearch}
           additionalHeaderContent={
-            <select 
-              value={courseFilter} 
-              onChange={e => setCourseFilter(e.target.value)}
-              className="px-4 py-2.5 bg-white border border-slate-200 rounded-xl focus:outline-none focus:border-brand-500 focus:ring-1 focus:ring-brand-500 text-sm shadow-sm"
-            >
-              <option value="">All Courses</option>
-              {uniqueCourses.map(c => <option key={c} value={c}>{c}</option>)}
-            </select>
+            <div className="flex items-center gap-3">
+              <select 
+                value={courseFilter} 
+                onChange={e => setCourseFilter(e.target.value)}
+                className="w-56 truncate px-3 py-2.5 bg-white border border-slate-200 rounded-xl focus:outline-none focus:border-brand-500 focus:ring-1 focus:ring-brand-500 text-sm shadow-sm"
+              >
+                <option value="">All Courses</option>
+                {uniqueCourses.map(c => <option key={c} value={c}>{c}</option>)}
+              </select>
+              <button
+                onClick={handleExport}
+                className="flex items-center gap-2 px-4 py-2.5 bg-brand-50 text-brand-600 rounded-xl hover:bg-brand-100 transition-colors text-sm font-bold whitespace-nowrap border border-brand-100"
+              >
+                <Download size={16} />
+                Export to Excel
+              </button>
+            </div>
           }
         />
       </div>

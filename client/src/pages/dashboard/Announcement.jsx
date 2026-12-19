@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from "react";
+import ReactDOM from "react-dom";
 import api from "../../services/api";
 import { useAuth } from "../../context/AuthContext";
 import {
@@ -21,7 +22,8 @@ import {
   ChevronRight,
   Maximize2,
   Filter,
-  ChevronDown
+  ChevronDown,
+  Eye
 } from "lucide-react";
 import toast from "react-hot-toast";
 import Loading from "../../components/common/Loading";
@@ -57,6 +59,7 @@ const Announcement = () => {
   const [editAnnouncementId, setEditAnnouncementId] = useState(null);
   const [isEditMode, setIsEditMode] = useState(false);
   const [existingImages, setExistingImages] = useState([]);
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const [confirmConfig, setConfirmConfig] = useState({ isOpen: false, id: null });
 
   // Fetch users when a specific role (like HR) is selected
@@ -136,9 +139,11 @@ const Announcement = () => {
   };
 
   const handleCreate = async () => {
+    if (isSubmitting) return;
     if (!title || !message || !targetRole)
       return toast.error("Please fill all required fields");
 
+    setIsSubmitting(true);
     try {
       const formData = new FormData();
       formData.append("title", title);
@@ -165,14 +170,18 @@ const Announcement = () => {
       fetchAnnouncements();
     } catch {
       toast.error("Dispatch failed");
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
   const handleUpdate = async () => {
+    if (isSubmitting) return;
     if (!title || !message || !targetRole)
       return toast.error("Please fill all required fields");
     if (!editAnnouncementId)
       return toast.error("No announcement selected for update");
+    setIsSubmitting(true);
 
     try {
       const formData = new FormData();
@@ -201,6 +210,8 @@ const Announcement = () => {
       setShowDetailModal(false);
     } catch {
       toast.error("Update failed");
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
@@ -255,46 +266,49 @@ const Announcement = () => {
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8 animate-in fade-in duration-700 min-h-screen">
       
-      {/* HEADER HERO */}
-      <div className="relative overflow-hidden rounded-[2.5rem] bg-slate-900 px-8 py-10 text-white shadow-2xl border border-slate-800">
-        <div className="relative z-10 flex flex-col lg:flex-row justify-between items-center gap-10">
-          <div className="space-y-5 text-center lg:text-left flex-1">
-            <div className="inline-flex items-center gap-2 px-4 py-1.5 bg-indigo-500/10 text-indigo-400 rounded-full text-[10px] font-black uppercase tracking-[0.2em] border border-indigo-500/20 backdrop-blur-md">
-              <Megaphone size={14} /> Official Communication
-            </div>
-            <h1 className="text-4xl md:text-6xl font-black tracking-tight leading-tight">
-              Academy <span className="text-indigo-400">Broadcasts</span>
-            </h1>
-            <p className="text-slate-400 max-w-xl text-lg font-medium leading-relaxed">
-              Stay informed with official announcements, institutional updates, and critical system alerts from Dr. Academy.
-            </p>
+      {/* HEADER */}
+      <div className="bg-white p-6 rounded-3xl border border-slate-100 shadow-sm flex flex-col lg:flex-row justify-between items-start lg:items-center gap-6">
+        <div>
+          <div className="inline-flex items-center gap-1.5 px-3 py-1 bg-brand-50 text-brand-700 rounded-full text-[11px] font-bold uppercase tracking-wider border border-brand-100 mb-2">
+            <Megaphone size={13} /> Official Communication
           </div>
-          
-          <div className="grid grid-cols-2 md:grid-cols-3 gap-5 w-full lg:w-auto">
-            <StatCard 
-              icon={<BellRing size={20} />} 
-              label="Pending" 
-              value={unreadCount} 
-              type="primary"
-            />
-            <StatCard 
-              icon={<Calendar size={20} />} 
-              label="Recent" 
-              value={announcements.length} 
-              type="secondary"
-            />
-            <StatCard 
-              icon={<Pin size={20} />} 
-              label="Pinned" 
-              value={pinnedCount} 
-              type="warning"
-            />
+          <h1 className="text-2xl font-black text-slate-900 tracking-tight">Academy Broadcasts</h1>
+          <p className="text-slate-500 text-sm font-medium mt-1">
+            Stay informed with official announcements, institutional updates, and system alerts.
+          </p>
+        </div>
+
+        <div className="grid grid-cols-3 gap-3 w-full lg:w-auto">
+          <div className="bg-brand-50/60 border border-brand-100 rounded-2xl px-4 py-3 flex items-center gap-3 min-w-[130px]">
+            <div className="w-9 h-9 rounded-xl bg-brand-600 text-white flex items-center justify-center shrink-0">
+              <BellRing size={17} />
+            </div>
+            <div>
+              <p className="text-[10px] font-bold uppercase tracking-wider text-brand-600">Pending</p>
+              <p className="text-xl font-black text-slate-900 leading-tight">{unreadCount}</p>
+            </div>
+          </div>
+
+          <div className="bg-slate-50 border border-slate-200/80 rounded-2xl px-4 py-3 flex items-center gap-3 min-w-[130px]">
+            <div className="w-9 h-9 rounded-xl bg-slate-800 text-white flex items-center justify-center shrink-0">
+              <Calendar size={17} />
+            </div>
+            <div>
+              <p className="text-[10px] font-bold uppercase tracking-wider text-slate-500">Recent</p>
+              <p className="text-xl font-black text-slate-900 leading-tight">{announcements.length}</p>
+            </div>
+          </div>
+
+          <div className="bg-amber-50/70 border border-amber-100 rounded-2xl px-4 py-3 flex items-center gap-3 min-w-[130px]">
+            <div className="w-9 h-9 rounded-xl bg-amber-500 text-white flex items-center justify-center shrink-0">
+              <Pin size={17} />
+            </div>
+            <div>
+              <p className="text-[10px] font-bold uppercase tracking-wider text-amber-700">Pinned</p>
+              <p className="text-xl font-black text-slate-900 leading-tight">{pinnedCount}</p>
+            </div>
           </div>
         </div>
-        
-        {/* Decorative elements */}
-        <div className="absolute top-0 right-0 w-[500px] h-[500px] bg-indigo-600/10 blur-[120px] rounded-full -mr-32 -mt-32 pointer-events-none" />
-        <div className="absolute bottom-0 left-0 w-80 h-80 bg-blue-600/5 blur-[100px] rounded-full -ml-32 -mb-32 pointer-events-none" />
       </div>
 
       {/* CONTROLS */}
@@ -380,7 +394,8 @@ const Announcement = () => {
                 name: "Broadcast Details",
                 selector: row => row.title,
                 sortable: true,
-                width: '300px',
+                grow: 2,
+                minWidth: '250px',
                 cell: row => (
                   <div className="py-3 pr-4">
                     <div className="font-bold text-slate-900 line-clamp-1">{row.title}</div>
@@ -455,19 +470,41 @@ const Announcement = () => {
               {
                 name: "Actions",
                 width: '140px',
+                center: true,
                 cell: row => (
-                  <button
-                    onClick={() => {
-                      setSelectedAnnouncement(row);
-                      setShowDetailModal(true);
-                      if (!row.readBy?.some(r => r.userId?.toString() === user?._id)) {
-                        markAsRead(row._id);
-                      }
-                    }}
-                    className="flex items-center gap-2 px-3 py-1.5 text-xs font-bold text-brand-600 bg-brand-50 hover:bg-brand-100 rounded-lg transition-colors border border-brand-100"
-                  >
-                    View <ChevronRight size={14} />
-                  </button>
+                  <div className="flex items-center gap-2">
+                    <button
+                      onClick={() => {
+                        setSelectedAnnouncement(row);
+                        setShowDetailModal(true);
+                        if (!row.readBy?.some(r => r.userId?.toString() === user?._id)) {
+                          markAsRead(row._id);
+                        }
+                      }}
+                      className="p-2 text-brand-600 bg-brand-50 hover:bg-brand-100 rounded-lg transition-colors border border-brand-100"
+                      title="View"
+                    >
+                      <Eye size={16} />
+                    </button>
+                    {["admin", "sub-admin"].includes(user?.role?.toLowerCase()) && (
+                      <>
+                        <button
+                          onClick={() => openEditModal(row)}
+                          className="p-2 text-amber-600 bg-amber-50 hover:bg-amber-100 rounded-lg transition-colors border border-amber-100"
+                          title="Edit"
+                        >
+                          <Edit3 size={16} />
+                        </button>
+                        <button
+                          onClick={() => handleDelete(row._id)}
+                          className="p-2 text-rose-600 bg-rose-50 hover:bg-rose-100 rounded-lg transition-colors border border-rose-100"
+                          title="Delete"
+                        >
+                          <Trash2 size={16} />
+                        </button>
+                      </>
+                    )}
+                  </div>
                 )
               }
             ]} 
@@ -480,120 +517,105 @@ const Announcement = () => {
       </div>
 
       {/* DETAILED VIEW MODAL */}
-      {showDetailModal && selectedAnnouncement && (
-        <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-md flex items-center justify-center p-4 z-[60] animate-in fade-in zoom-in duration-300">
-          <div className="bg-white w-full max-w-4xl max-h-[90vh] rounded-[2.5rem] shadow-2xl overflow-hidden flex flex-col relative border border-white/20">
+      {showDetailModal && selectedAnnouncement && ReactDOM.createPortal(
+        <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 z-[9999] animate-in fade-in duration-200">
+          <div className="bg-white w-full max-w-2xl max-h-[85vh] rounded-2xl shadow-2xl overflow-hidden flex flex-col border border-slate-200">
             {/* Modal Header */}
-            <div className="p-8 border-b border-slate-100 flex flex-col md:flex-row justify-between items-start md:items-end gap-6 bg-slate-50/50">
-               <button 
-                 onClick={() => setShowDetailModal(false)}
-                 className="absolute top-6 right-6 p-2 bg-slate-200 hover:bg-slate-300 rounded-full transition-all text-slate-600 group active:scale-95 z-10"
-               >
-                 <X size={20} className="group-hover:rotate-90 transition-transform duration-300" />
-               </button>
+            <div className="px-6 py-5 border-b border-slate-100 bg-slate-50/70">
+              <div className="flex items-center justify-between gap-3 mb-3">
+                <div className="flex flex-wrap items-center gap-2">
+                  {selectedAnnouncement.isPinned && (
+                    <span className="inline-flex items-center gap-1 text-[11px] font-bold uppercase tracking-wider text-amber-700 bg-amber-100 px-2.5 py-1 rounded-md border border-amber-200">
+                      <Pin size={12} fill="currentColor" /> Pinned
+                    </span>
+                  )}
+                  {selectedAnnouncement.targetRoles?.map(role => (
+                    <span key={role} className="inline-flex items-center text-[11px] font-bold uppercase tracking-wider text-brand-700 bg-brand-50 border border-brand-100 px-2.5 py-1 rounded-md">
+                      {role}
+                    </span>
+                  ))}
+                </div>
 
-               <div className="flex-1 space-y-4 pr-10">
-                 <div className="flex flex-wrap items-center gap-2">
-                   {selectedAnnouncement.isPinned && (
-                     <span className="inline-flex items-center gap-1.5 text-[10px] font-black uppercase tracking-widest text-amber-600 bg-amber-100 px-3 py-1.5 rounded-lg border border-amber-200">
-                         <Pin size={12} fill="currentColor" /> Priority Update
-                     </span>
-                   )}
-                   {selectedAnnouncement.targetRoles?.map(role => (
-                     <span key={role} className="inline-flex items-center gap-1 text-[10px] font-black uppercase tracking-[0.15em] text-slate-500 bg-white border border-slate-200 px-3 py-1.5 rounded-lg shadow-sm">
-                       {role}
-                     </span>
-                   ))}
-                 </div>
-                 <h2 className="text-3xl md:text-4xl font-black text-slate-900 tracking-tight leading-tight">{selectedAnnouncement.title}</h2>
-                 <div className="flex flex-wrap items-center gap-4 text-xs font-bold text-slate-500">
-                    <div className="flex items-center gap-2 bg-white px-3 py-1.5 rounded-lg border border-slate-100">
-                       <Clock size={16} className="text-indigo-500" /> 
-                       {new Date(selectedAnnouncement.createdAt).toLocaleString()}
-                    </div>
-                    <div className="flex items-center gap-2 bg-white px-3 py-1.5 rounded-lg border border-slate-100">
-                       <Users size={16} className="text-indigo-500" />
-                       Published by {selectedAnnouncement.createdBy?.name || 'Academic Board'}
-                    </div>
-                 </div>
-               </div>
+                <div className="flex items-center gap-2 shrink-0">
+                  {(user?.role === "admin" || user?.role === "sub-admin") && (
+                    <button
+                      onClick={(e) => { e.stopPropagation(); handlePin(selectedAnnouncement._id); }}
+                      className={`px-3 py-1.5 rounded-lg transition-all flex items-center gap-1.5 font-bold text-xs ${selectedAnnouncement.isPinned ? "bg-amber-100 text-amber-700 hover:bg-amber-200 border border-amber-200" : "bg-white border border-slate-200 text-slate-600 hover:bg-slate-100"}`}
+                    >
+                      <Pin size={13} fill={selectedAnnouncement.isPinned ? "currentColor" : "none"} />
+                      {selectedAnnouncement.isPinned ? "Pinned" : "Pin"}
+                    </button>
+                  )}
+                  <button
+                    onClick={() => setShowDetailModal(false)}
+                    className="p-1.5 bg-white hover:bg-slate-200 border border-slate-200 rounded-lg transition-colors text-slate-500"
+                    title="Close"
+                  >
+                    <X size={18} />
+                  </button>
+                </div>
+              </div>
 
-               {(user?.role === "admin" || user?.role === "sub-admin") && (
-                  <div className="flex gap-2">
-                     <button
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          setShowDetailModal(false); // close detail modal
-                          openEditModal(selectedAnnouncement); // open edit form
-                        }}
-                        className="px-4 py-2.5 rounded-xl transition-all shadow-sm flex items-center gap-2 font-black text-xs uppercase tracking-widest bg-white border border-slate-200 text-slate-400 hover:bg-slate-50 hover:text-slate-600"
-                     >
-                        <Edit3 size={14} />
-                        Edit
-                     </button>
-                     <button
-                        onClick={(e) => { e.stopPropagation(); handlePin(selectedAnnouncement._id); }}
-                        className={`px-4 py-2.5 rounded-xl transition-all shadow-sm flex items-center gap-2 font-black text-xs uppercase tracking-widest ${selectedAnnouncement.isPinned ? "bg-amber-100 text-amber-600 hover:bg-amber-200 border border-amber-200" : "bg-white border border-slate-200 text-slate-400 hover:bg-slate-50 hover:text-slate-600"}`}
-                     >
-                        <Pin size={14} fill={selectedAnnouncement.isPinned ? "currentColor" : "none"} />
-                        {selectedAnnouncement.isPinned ? "Pinned" : "Pin"}
-                     </button>
-                     <button
-                        onClick={(e) => { e.stopPropagation(); handleDelete(selectedAnnouncement._id); }}
-                        className="p-2.5 bg-rose-50 border border-rose-100 text-rose-500 rounded-xl hover:bg-rose-100 hover:border-rose-200 transition-all shadow-sm group"
-                     >
-                        <Trash2 size={18} className="group-hover:shake" />
-                     </button>
-                  </div>
-               )}
+              <h2 className="text-xl font-bold text-slate-900 leading-snug">{selectedAnnouncement.title}</h2>
+              <div className="flex flex-wrap items-center gap-4 text-xs text-slate-500 mt-2">
+                <span className="flex items-center gap-1.5">
+                  <Clock size={14} className="text-slate-400" />
+                  {new Date(selectedAnnouncement.createdAt).toLocaleString()}
+                </span>
+                <span className="flex items-center gap-1.5">
+                  <Users size={14} className="text-slate-400" />
+                  Published by <strong className="text-slate-700">{selectedAnnouncement.createdBy?.name || 'Academic Board'}</strong>
+                </span>
+              </div>
             </div>
 
             {/* Modal Body */}
-            <div className="flex-1 overflow-y-auto p-10 md:p-12 scrollbar-thin bg-white">
-               <div className="max-w-3xl">
-                 <p className="whitespace-pre-wrap text-slate-700 leading-relaxed text-lg font-medium">
-                   {selectedAnnouncement.message}
-                 </p>
-                 
-                 {selectedAnnouncement.images?.length > 0 && (
-                   <div className="mt-12 pt-8 border-t border-slate-100">
-                     <h4 className="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em] mb-8 flex items-center gap-2">
-                       <Paperclip size={14} className="text-indigo-600" /> Resources & Attachments
-                     </h4>
-                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-                       {selectedAnnouncement.images.map((img, i) => (
-                         <div 
-                           key={i} 
-                           className="group relative aspect-video rounded-[2rem] overflow-hidden shadow-xl border border-slate-100 cursor-zoom-in bg-slate-50" 
-                           onClick={() => window.open(img, '_blank')}
-                         >
-                           <img 
-                             src={img} 
-                             alt="attachment" 
-                             className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700 ease-out"
-                           />
-                           <div className="absolute inset-0 bg-slate-900/0 group-hover:bg-slate-900/20 transition-all flex items-center justify-center">
-                              <Maximize2 className="text-white opacity-0 group-hover:opacity-100 scale-50 group-hover:scale-100 transition-all duration-300" size={32} />
-                           </div>
-                         </div>
-                       ))}
-                     </div>
-                   </div>
-                 )}
-               </div>
+            <div className="flex-1 overflow-y-auto px-6 py-5 space-y-5 bg-white">
+              <div className="bg-slate-50/70 border border-slate-100 rounded-xl p-4">
+                <p className="whitespace-pre-wrap text-slate-700 leading-relaxed text-sm">
+                  {selectedAnnouncement.message}
+                </p>
+              </div>
+
+              {selectedAnnouncement.images?.length > 0 && (
+                <div>
+                  <h4 className="text-xs font-bold text-slate-500 uppercase tracking-wider mb-3 flex items-center gap-1.5">
+                    <Paperclip size={13} className="text-brand-600" /> Attachments ({selectedAnnouncement.images.length})
+                  </h4>
+                  <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                    {selectedAnnouncement.images.map((img, i) => (
+                      <div
+                        key={i}
+                        className="group relative h-32 rounded-xl overflow-hidden border border-slate-200 cursor-zoom-in bg-slate-50 flex items-center justify-center"
+                        onClick={() => window.open(img, '_blank')}
+                      >
+                        <img
+                          src={img}
+                          alt="attachment"
+                          className="w-full h-full object-contain p-1 group-hover:scale-105 transition-transform duration-300"
+                        />
+                        <div className="absolute inset-0 bg-slate-900/0 group-hover:bg-slate-900/20 transition-all flex items-center justify-center">
+                          <Maximize2 className="text-white opacity-0 group-hover:opacity-100 transition-opacity" size={22} />
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
             </div>
 
             {/* Modal Footer */}
-            <div className="p-6 bg-slate-50 border-t border-slate-100 flex justify-center">
-               <button 
-                 onClick={() => setShowDetailModal(false)}
-                 className="px-10 py-3.5 bg-slate-900 text-white font-black rounded-2xl hover:bg-indigo-600 transition-all shadow-lg shadow-slate-900/10 active:scale-95 uppercase tracking-widest text-xs"
-               >
-                 Close Broadcast
-               </button>
+            <div className="px-6 py-3.5 bg-slate-50 border-t border-slate-100 flex justify-end">
+              <button
+                onClick={() => setShowDetailModal(false)}
+                className="px-5 py-2 bg-slate-900 text-white font-bold rounded-xl hover:bg-slate-800 transition-colors text-xs"
+              >
+                Close
+              </button>
             </div>
           </div>
-        </div>
+        </div>,
+        document.body
       )}
 
       {/* ================= MODAL ================= */}
@@ -769,9 +791,10 @@ const Announcement = () => {
 
               <button
                 onClick={isEditMode ? handleUpdate : handleCreate}
-                className="px-8 py-3 bg-brand-600 text-white font-black rounded-xl hover:bg-brand-700 active:scale-95 transition-all shadow-lg shadow-brand-600/20 flex items-center gap-2"
+                disabled={isSubmitting}
+                className="px-8 py-3 bg-brand-600 text-white font-black rounded-xl hover:bg-brand-700 active:scale-95 transition-all shadow-lg shadow-brand-600/20 flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
               >
-                {isEditMode ? "Update" : "Submit"} <Send size={16} />
+                {isSubmitting ? "Submitting..." : (isEditMode ? "Update" : "Submit")} <Send size={16} />
               </button>
             </div>
           </div>

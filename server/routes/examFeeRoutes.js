@@ -4,7 +4,7 @@ const ExamFee = require('../models/ExamFee');
 const { protect } = require('../middleware/authMiddleware');
 
 const isAdmin = (req, res, next) => {
-  if (req.user && req.user.role === 'admin') {
+  if (req.user && ['admin', 'sub-admin', 'center'].includes(req.user.role?.toLowerCase())) {
     next();
   } else {
     res.status(403).json({ message: 'Not authorized as admin' });

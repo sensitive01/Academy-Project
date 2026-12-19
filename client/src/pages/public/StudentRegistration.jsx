@@ -32,7 +32,7 @@ const StudentRegistration = () => {
   const isSubmittingRef = useRef(false);
 
   const [formData, setFormData] = useState({
-    center: (user?.role === 'center' || user?.role === 'hr') ? (user.center?._id || user.center) : "",
+    center: (['center', 'center-hr', 'hr'].includes(user?.role?.toLowerCase())) ? (user.center?._id || user.center) : "",
     studentNameEnglish: "",
     studentNameMotherTongue: "",
     dob: "",
@@ -151,7 +151,7 @@ const StudentRegistration = () => {
     };
     const fetchAdminData = async () => {
       const activeRole = user?.role || storedUser?.role;
-      if (['admin', 'center', 'hr'].includes(activeRole)) {
+      if (['admin', 'center', 'center-hr', 'hr'].includes(activeRole)) {
         try {
           const [courseRes, batchRes] = await Promise.all([
             api.get("/courses"),
@@ -268,7 +268,7 @@ const StudentRegistration = () => {
   };
 
   const storedUser = JSON.parse(localStorage.getItem("user") || "{}");
-  const isAdmin = ['admin', 'center', 'hr'].includes(user?.role) || ['admin', 'center', 'hr'].includes(storedUser?.role);
+  const isAdmin = ['admin', 'center', 'center-hr', 'hr'].includes(user?.role) || ['admin', 'center', 'center-hr', 'hr'].includes(storedUser?.role);
   const hasFeesStep = isAdmin && registrationType !== null;
 
   const nextStep = () => {

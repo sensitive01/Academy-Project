@@ -63,8 +63,13 @@ import { useAuth } from "../../context/AuthContext";
 import { useNavigate, useLocation } from "react-router-dom";
 
 const StudentList = ({ students, loading, onEdit, onToggleStatus, onDelete, onView, onPromote, onSendReminder, search, setSearch, selectableRows, onSelectedRowsChange, clearSelectedRows, tableHeaderActions, selectableRowDisabled }) => {
+  const { user } = useAuth();
+  const userRole = user?.role?.toLowerCase();
+  const canEditStudent = ["admin", "sub-admin", "hr", "center", "center-hr"].includes(userRole);
+  const canPromoteStudent = ["admin", "sub-admin", "hr", "center", "center-hr"].includes(userRole);
+  const canManageStatusOrDelete = ["admin", "hr", "sub-admin", "center", "center-hr", "center-finance", "finance"].includes(userRole);
   const [openMenuId, setOpenMenuId] = useState(null);
-  const [menuPosition, setMenuPosition] = useState({ top: 0, left: 0 });
+  const [menuPosition, setMenuPosition] = useState({ top: 0, bottom: "auto", left: 0 });
 
   const toggleMenu = (id, event) => {
     if (openMenuId === id) {
@@ -72,7 +77,7 @@ const StudentList = ({ students, loading, onEdit, onToggleStatus, onDelete, onVi
     } else {
       const rect = event.currentTarget.getBoundingClientRect();
       const menuWidth = 224;
-      const menuHeight = 250;
+      const estimatedMenuHeight = 240;
       const screenWidth = window.innerWidth;
       const screenHeight = window.innerHeight;
 
@@ -81,15 +86,12 @@ const StudentList = ({ students, loading, onEdit, onToggleStatus, onDelete, onVi
       if (left < 10) left = 10;
       if (left + menuWidth > screenWidth) left = screenWidth - menuWidth - 10;
 
-      let top = rect.bottom + window.scrollY;
-      // If there's not enough room below, show it above the button
-      if (rect.bottom + menuHeight > screenHeight) {
-        top = rect.top + window.scrollY - menuHeight;
-      }
+      const openAbove = rect.bottom + estimatedMenuHeight > screenHeight && rect.top > estimatedMenuHeight;
 
       setMenuPosition({
-        top: top,
-        left: left,
+        top: openAbove ? "auto" : rect.bottom + 4,
+        bottom: openAbove ? screenHeight - rect.top + 4 : "auto",
+        left,
       });
       setOpenMenuId(id);
     }
@@ -107,9 +109,9 @@ const StudentList = ({ students, loading, onEdit, onToggleStatus, onDelete, onVi
       sortable: true,
       cell: row => (
         <button
-          onClick={() => onEdit(row)}
+          onClick={() => canEditStudent ? onEdit(row) : onView(row)}
           className="flex items-center gap-3 py-1.5 min-w-0 w-full text-left group hover:bg-slate-50 p-1.5 rounded-lg transition-colors cursor-pointer"
-          title="Click to edit student profile"
+          title={canEditStudent ? "Click to edit student profile" : "Click to view student profile"}
         >
           <div className="w-10 h-10 rounded-full bg-slate-100 border border-slate-200 overflow-hidden shrink-0 shadow-sm ring-2 ring-white group-hover:ring-brand-200 transition-all">
             {row.profilePic?.url ? (
@@ -227,13 +229,15 @@ const StudentList = ({ students, loading, onEdit, onToggleStatus, onDelete, onVi
           >
             <Eye size={18} />
           </button>
-          <button
-            onClick={() => onEdit(row)}
-            className="p-2 text-amber-600 hover:bg-amber-50 rounded-lg transition-colors border border-transparent hover:border-amber-200"
-            title="Edit Profile"
-          >
-            <Edit2 size={18} />
-          </button>
+          {canEditStudent && (
+            <button
+              onClick={() => onEdit(row)}
+              className="p-2 text-amber-600 hover:bg-amber-50 rounded-lg transition-colors border border-transparent hover:border-amber-200"
+              title="Edit Profile"
+            >
+              <Edit2 size={18} />
+            </button>
+          )}
 
           <div className="relative">
             <button
@@ -250,35 +254,43 @@ const StudentList = ({ students, loading, onEdit, onToggleStatus, onDelete, onVi
                   <div className="fixed inset-0 z-[9998]" onClick={() => setOpenMenuId(null)}></div>
                   <div
                     className="fixed w-56 bg-white rounded-xl shadow-[0_10px_40px_-10px_rgba(0,0,0,0.2)] border border-slate-100 z-[9999] py-2 animate-in fade-in zoom-in duration-100"
-                    style={{ top: menuPosition.top, left: menuPosition.left }}
+                    style={{ top: menuPosition.top, bottom: menuPosition.bottom, left: menuPosition.left }}
                   >
-                    {(!row.internships || row.internships.length === 0) ? (
-                      <button onClick={() => { onPromote(row, false); setOpenMenuId(null); }} className="w-full flex items-center gap-3 px-4 py-2.5 text-sm font-bold text-slate-700 hover:bg-slate-50 transition-colors">
-                        <Briefcase size={16} className="text-indigo-600" /> Promote to Intern
-                      </button>
-                    ) : (
+                    {canPromoteStudent && (
                       <>
-                        <button onClick={() => { onPromote(row, false); setOpenMenuId(null); }} className="w-full flex items-center gap-3 px-4 py-2.5 text-sm font-bold text-slate-700 hover:bg-slate-50 transition-colors">
-                          <Settings size={16} className="text-blue-500" /> Intern Settings
-                        </button>
-                        <button onClick={() => { onPromote(row, true); setOpenMenuId(null); }} className="w-full flex items-center gap-3 px-4 py-2.5 text-sm font-bold text-slate-700 hover:bg-slate-50 transition-colors">
-                          <Plus size={16} className="text-emerald-500" /> Add New Period
-                        </button>
+                        {(!row.internships || row.internships.length === 0) ? (
+                          <button onClick={() => { onPromote(row, false); setOpenMenuId(null); }} className="w-full flex items-center gap-3 px-4 py-2.5 text-sm font-bold text-slate-700 hover:bg-slate-50 transition-colors">
+                            <Briefcase size={16} className="text-indigo-600" /> Promote to Intern
+                          </button>
+                        ) : (
+                          <>
+                            <button onClick={() => { onPromote(row, false); setOpenMenuId(null); }} className="w-full flex items-center gap-3 px-4 py-2.5 text-sm font-bold text-slate-700 hover:bg-slate-50 transition-colors">
+                              <Settings size={16} className="text-blue-500" /> Intern Settings
+                            </button>
+                            <button onClick={() => { onPromote(row, true); setOpenMenuId(null); }} className="w-full flex items-center gap-3 px-4 py-2.5 text-sm font-bold text-slate-700 hover:bg-slate-50 transition-colors">
+                              <Plus size={16} className="text-emerald-500" /> Add New Period
+                            </button>
+                          </>
+                        )}
+                        <div className="h-px bg-slate-100 my-1 mx-2"></div>
                       </>
                     )}
-                    <div className="h-px bg-slate-100 my-1 mx-2"></div>
 
                     <button onClick={() => { onSendReminder(row); setOpenMenuId(null); }} className="w-full flex items-center gap-3 px-4 py-2.5 text-sm font-bold text-slate-700 hover:bg-slate-50 transition-colors">
                       <Bell size={16} className="text-blue-500" /> Send Reminder
                     </button>
 
-                    <div className="h-px bg-slate-100 my-1 mx-2"></div>
-                    <button onClick={() => { onToggleStatus(row._id); setOpenMenuId(null); }} className={`w-full flex items-center gap-3 px-4 py-2.5 text-sm font-bold transition-colors ${row.status === "active" ? "text-orange-600 hover:bg-orange-50" : "text-green-600 hover:bg-green-50"}`}>
-                      {row.status === "active" ? <><Ban size={16} /> Block Student</> : <><Unlock size={16} /> Unblock Student</>}
-                    </button>
-                    <button onClick={() => { onDelete(row._id); setOpenMenuId(null); }} className="w-full flex items-center gap-3 px-4 py-2.5 text-sm font-bold text-red-600 hover:bg-red-50 transition-colors">
-                      <Trash2 size={16} /> Delete Student
-                    </button>
+                    {canManageStatusOrDelete && (
+                      <>
+                        <div className="h-px bg-slate-100 my-1 mx-2"></div>
+                        <button onClick={() => { onToggleStatus(row._id); setOpenMenuId(null); }} className={`w-full flex items-center gap-3 px-4 py-2.5 text-sm font-bold transition-colors ${row.status === "active" ? "text-orange-600 hover:bg-orange-50" : "text-green-600 hover:bg-green-50"}`}>
+                          {row.status === "active" ? <><Ban size={16} /> Block Student</> : <><Unlock size={16} /> Unblock Student</>}
+                        </button>
+                        <button onClick={() => { onDelete(row._id); setOpenMenuId(null); }} className="w-full flex items-center gap-3 px-4 py-2.5 text-sm font-bold text-red-600 hover:bg-red-50 transition-colors">
+                          <Trash2 size={16} /> Delete Student
+                        </button>
+                      </>
+                    )}
                   </div>
                 </>,
                 document.body
@@ -1119,7 +1131,7 @@ const Students = () => {
     }
   };
 
-  const tabs = {
+  const allTabs = {
     dashboard: { label: "Dashboard", icon: <LayoutDashboard size={20} /> },
     online_students: { label: "Online Students", icon: <Laptop size={20} /> },
     center_students: { label: "Center Students", icon: <Building2 size={20} /> },
@@ -1128,6 +1140,15 @@ const Students = () => {
     leaves: { label: "Leaves", icon: <CalendarRange size={20} /> },
     parent_mgmt: { label: "Parent Mgmt", icon: <Users size={20} /> },
   };
+
+  const tabs = user?.role?.toLowerCase() === "finance"
+    ? {
+        dashboard: allTabs.dashboard,
+        online_students: allTabs.online_students,
+        center_students: allTabs.center_students,
+        intern_payroll: allTabs.intern_payroll,
+      }
+    : allTabs;
 
   if (selectedStudent) {
     return (
@@ -1653,6 +1674,7 @@ const Students = () => {
         isOpen={isAttendanceModalOpen}
         onClose={() => setIsAttendanceModalOpen(false)}
         onSuccess={() => setAttendanceRefresh(prev => prev + 1)}
+        context="student"
       />
       <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 bg-white p-6 rounded-3xl border border-slate-100 shadow-sm relative z-10">
         <div>
@@ -1661,24 +1683,6 @@ const Students = () => {
         </div>
 
         <div className="flex gap-3">
-          {(activeTab === "student_attendance") && (
-            <>
-              {["admin", "hr", "center"].includes(user?.role) && (
-                <button
-                  onClick={() => navigate("/dashboard/students/bulk-attendance")}
-                  className="flex items-center gap-2 px-6 py-2.5 font-bold text-slate-700 bg-white border border-slate-200 rounded-2xl shadow-sm hover:bg-slate-50 transition-all active:scale-95"
-                >
-                  <UploadCloud size={18} /> Bulk Upload
-                </button>
-              )}
-              <button
-                onClick={() => setIsAttendanceModalOpen(true)}
-                className="flex items-center gap-2 px-6 py-2.5 font-bold text-white bg-brand-600 rounded-2xl shadow-lg shadow-brand-600/20 hover:bg-brand-700 transition-all active:scale-95"
-              >
-                <Plus size={18} /> Add Attendance
-              </button>
-            </>
-          )}
         </div>
       </div>
 
@@ -1932,10 +1936,11 @@ const Students = () => {
                   </div>
                 ) : (
                   <div className="flex gap-3">
-                    <div className="relative group">
-                      <button className="flex items-center gap-2 px-5 py-2.5 font-bold text-blue-700 bg-blue-50 border border-blue-200 rounded-2xl hover:bg-blue-100 transition-all cursor-pointer">
-                        <UploadCloud size={18} /> Bulk Upload <ChevronDown size={16} />
-                      </button>
+                    {["admin", "sub-admin", "hr", "center", "center-hr"].includes(user?.role?.toLowerCase()) && (
+                      <div className="relative group">
+                        <button className="flex items-center gap-2 px-5 py-2.5 font-bold text-blue-700 bg-blue-50 border border-blue-200 rounded-2xl hover:bg-blue-100 transition-all cursor-pointer">
+                          <UploadCloud size={18} /> Bulk Upload <ChevronDown size={16} />
+                        </button>
                       <div className="absolute top-full right-0 mt-2 w-56 bg-white border border-slate-100 rounded-2xl shadow-xl overflow-hidden opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 z-50">
                         <button
                           onClick={handleDownloadTemplate}
@@ -1966,6 +1971,7 @@ const Students = () => {
                         />
                       </div>
                     </div>
+                    )}
                     <button
                       onClick={() => setShowExportModal(true)}
                       className="flex items-center gap-2 px-5 py-2.5 font-bold text-brand-700 bg-brand-50 border border-brand-200 rounded-2xl hover:bg-brand-100 transition-all active:scale-95 cursor-pointer"
@@ -1979,7 +1985,29 @@ const Students = () => {
         </>
       ) : activeTab === "student_attendance" ? (
         <div className="bg-white rounded-3xl shadow-sm border border-slate-100 p-2 overflow-hidden">
-          <Attendance studentOnly={true} hideHeader={true} refreshTrigger={attendanceRefresh} />
+          <Attendance
+            studentOnly={true}
+            hideHeader={true}
+            refreshTrigger={attendanceRefresh}
+            actionButtons={
+              <div className="flex items-center gap-3 shrink-0">
+                {["admin", "sub-admin", "hr", "center", "center-hr"].includes(user?.role?.toLowerCase()) && (
+                  <button
+                    onClick={() => navigate("/dashboard/students/bulk-attendance")}
+                    className="flex items-center gap-2 px-4 py-2.5 font-bold text-slate-700 bg-white border border-slate-200 rounded-xl shadow-sm hover:bg-slate-50 transition-all text-sm whitespace-nowrap"
+                  >
+                    <UploadCloud size={16} /> Bulk Upload
+                  </button>
+                )}
+                <button
+                  onClick={() => setIsAttendanceModalOpen(true)}
+                  className="flex items-center gap-2 px-4 py-2.5 font-bold text-white bg-brand-600 rounded-xl shadow-lg shadow-brand-600/20 hover:bg-brand-700 transition-all text-sm whitespace-nowrap"
+                >
+                  <Plus size={16} /> Add Attendance
+                </button>
+              </div>
+            }
+          />
         </div>
       ) : activeTab === "intern_payroll" ? (
         <div className="bg-white rounded-3xl shadow-sm border border-slate-100 p-4 sm:p-6 overflow-hidden">

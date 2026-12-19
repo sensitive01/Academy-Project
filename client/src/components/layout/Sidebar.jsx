@@ -224,7 +224,7 @@ const Sidebar = ({ isCollapsed, toggleSidebar, mobileOpen, closeMobile }) => {
     { icon: <ListTodo size={22} />, label: "Reminders", path: "/dashboard/reminders" },
   ];
 
-  // ================= ADMIN / HR MENU =================
+  // ================= ADMIN MENU=================
   const adminItems = [
     { icon: <LayoutDashboard size={22} />, label: "Dashboard", path: "/dashboard" },
     { icon: <ShieldCheck size={22} />, label: "Course Mgmt", path: "/dashboard/admin/courses" },
@@ -248,13 +248,35 @@ const Sidebar = ({ isCollapsed, toggleSidebar, mobileOpen, closeMobile }) => {
     { icon: <ListTodo size={22} />, label: "Reminders", path: "/dashboard/reminders" },
   ];
 
+    const subAdminItems = [
+    { icon: <LayoutDashboard size={22} />, label: "Dashboard", path: "/dashboard" },
+    { icon: <ShieldCheck size={22} />, label: "Course Mgmt", path: "/dashboard/admin/courses" },
+    { icon: <FileText size={22} />, label: "Admission Mgmt", path: "/dashboard/admissions" },
+    { icon: <GraduationCap size={22} />, label: "Students", path: "/dashboard/students" },
+    { icon: <Receipt size={22} />, label: "Fees Collection", path: "/dashboard/fees-collection" },
+    {
+      icon: <CreditCard size={22} />,
+      label: "Payments",
+      subItems: [
+        { label: "Inward", path: "/dashboard/payments/inward" },
+        { label: "Outward", path: "/dashboard/payments/outward" }
+      ]
+    },
+    { icon: <FileText size={22} />, label: "Examination", path: "/dashboard/exams" },
+    { icon: <Users size={22} />, label: "Employee Management", path: "/dashboard/hr" },
+    { icon: <Megaphone size={22} />, label: "Announcements", path: "/dashboard/announcements" },
+    { icon: <MessageSquare size={22} />, label: "Discussion Forum", path: "/dashboard/forum" },
+    { icon: <MessageSquare size={22} />, label: "Enquiries", path: "/dashboard/admin/enquiries" },
+    { icon: <ListTodo size={22} />, label: "Reminders", path: "/dashboard/reminders" },
+  ];
+
   // ================= COACH MENU =================
   const coachItems = [
     { icon: <LayoutDashboard size={22} />, label: "Dashboard", path: "/dashboard" },
     { icon: <MonitorPlay size={22} />, label: "My Courses", path: "/dashboard/coach/my-courses" },
     { icon: <GraduationCap size={22} />, label: "Students", path: "/dashboard/students" },
-    { icon: <CalendarCheck size={22} />, label: "Attendance", path: "/dashboard/attendance" },
     { icon: <FileText size={22} />, label: "Exam Management", path: "/dashboard/exams" },
+    { icon: <CalendarCheck size={22} />, label: "Attendance", path: "/dashboard/attendance" },
     { icon: <UserCheck size={22} />, label: "Leave Request", path: "/dashboard/leave-request" },
     { icon: <Megaphone size={22} />, label: "Announcements", path: "/dashboard/announcements" },
     { icon: <MessageSquare size={22} />, label: "Discussion Forum", path: "/dashboard/forum" },
@@ -264,9 +286,9 @@ const Sidebar = ({ isCollapsed, toggleSidebar, mobileOpen, closeMobile }) => {
   // ================= PARENT MENU =================
   const parentItems = [
     { icon: <Users size={22} />, label: "Dashboard", path: "/dashboard/parent-dashboard" },
+    { icon: <MonitorPlay size={22} />, label: "Enroll Class", path: "/dashboard/enroll" },
     { icon: <CalendarCheck size={22} />, label: "Attendance", path: "/dashboard/parent/child-attendance" },
     { icon: <UserCheck size={22} />, label: "Leave Request", path: "/dashboard/parent/child-leave" },
-    { icon: <MonitorPlay size={22} />, label: "Enroll Class", path: "/dashboard/enroll" },
     { icon: <FileText size={22} />, label: "Exam Management", path: "/dashboard/exams" },
     { icon: <Megaphone size={22} />, label: "Announcements", path: "/dashboard/announcements" },
     { icon: <MessageSquare size={22} />, label: "Discussion Forum", path: "/dashboard/forum" },
@@ -284,9 +306,18 @@ const Sidebar = ({ isCollapsed, toggleSidebar, mobileOpen, closeMobile }) => {
 
   const financeItems = [
     { icon: <LayoutDashboard size={22} />, label: "Dashboard", path: "/dashboard" },
-    { icon: <GraduationCap size={22} />, label: "Students", path: "/dashboard/students" },
     { icon: <FileText size={22} />, label: "Admission Mgmt", path: "/dashboard/admissions" },
+    { icon: <GraduationCap size={22} />, label: "Students", path: "/dashboard/students" },
     { icon: <Receipt size={22} />, label: "Fees Collection", path: "/dashboard/fees-collection" },
+    {
+      icon: <CreditCard size={22} />,
+      label: "Payments",
+      subItems: [
+        { label: "Inward", path: "/dashboard/payments/inward" },
+        { label: "Outward", path: "/dashboard/payments/outward" }
+      ]
+    },
+    { icon: <Users size={22} />, label: "Employee Management", path: "/dashboard/hr" },
     { icon: <UserCheck size={22} />, label: "Leave Request", path: "/dashboard/leave-request" },
     { icon: <Megaphone size={22} />, label: "Announcements", path: "/dashboard/announcements" },
     { icon: <MessageSquare size={22} />, label: "Discussion Forum", path: "/dashboard/forum" },
@@ -295,11 +326,8 @@ const Sidebar = ({ isCollapsed, toggleSidebar, mobileOpen, closeMobile }) => {
 
   const centerItems = [
     { icon: <LayoutDashboard size={22} />, label: "Dashboard", path: "/dashboard" },
-    { icon: <Users size={22} />, label: "Employee Management", path: "/dashboard/hr" },
-    { icon: <GraduationCap size={22} />, label: "Students", path: "/dashboard/students" },
     { icon: <FileText size={22} />, label: "Admission Mgmt", path: "/dashboard/admissions" },
-    { icon: <CalendarCheck size={22} />, label: "Attendance", path: "/dashboard/attendance" },
-    { icon: <UserCheck size={22} />, label: "Leave Requests", path: "/dashboard/leave-request" },
+    { icon: <GraduationCap size={22} />, label: "Students", path: "/dashboard/students" },
     { icon: <Receipt size={22} />, label: "Fees Collection", path: "/dashboard/fees-collection" },
     {
       icon: <CreditCard size={22} />,
@@ -310,13 +338,6 @@ const Sidebar = ({ isCollapsed, toggleSidebar, mobileOpen, closeMobile }) => {
       ]
     },
     { icon: <FileText size={22} />, label: "Examination", path: "/dashboard/exams" },
-    { icon: <Megaphone size={22} />, label: "Announcements", path: "/dashboard/announcements" },
-    { icon: <MessageSquare size={22} />, label: "Discussion Forum", path: "/dashboard/forum" },
-    { icon: <ListTodo size={22} />, label: "Reminders", path: "/dashboard/reminders" },
-  ];
-
-  const centerHrItems = [
-    { icon: <LayoutDashboard size={22} />, label: "Dashboard", path: "/dashboard" },
     { icon: <Users size={22} />, label: "Employee Management", path: "/dashboard/hr" },
     { icon: <CalendarCheck size={22} />, label: "Attendance", path: "/dashboard/attendance" },
     { icon: <UserCheck size={22} />, label: "Leave Requests", path: "/dashboard/leave-request" },
@@ -325,8 +346,20 @@ const Sidebar = ({ isCollapsed, toggleSidebar, mobileOpen, closeMobile }) => {
     { icon: <ListTodo size={22} />, label: "Reminders", path: "/dashboard/reminders" },
   ];
 
+  const centerHrItems = [
+    { icon: <LayoutDashboard size={22} />, label: "Dashboard", path: "/dashboard" },
+    { icon: <Users size={22} />, label: "Employee Management", path: "/dashboard/hr" },
+    { icon: <GraduationCap size={22} />, label: "Students", path: "/dashboard/students" },
+    { icon: <FileText size={22} />, label: "Admission Mgmt", path: "/dashboard/admissions" },
+    { icon: <UserCheck size={22} />, label: "Leave Requests", path: "/dashboard/leave-request" },
+    { icon: <Megaphone size={22} />, label: "Announcements", path: "/dashboard/announcements" },
+    { icon: <MessageSquare size={22} />, label: "Discussion Forum", path: "/dashboard/forum" },
+    { icon: <ListTodo size={22} />, label: "Reminders", path: "/dashboard/reminders" },
+  ];
+
   const centerFinanceItems = [
     { icon: <LayoutDashboard size={22} />, label: "Dashboard", path: "/dashboard" },
+    { icon: <FileText size={22} />, label: "Admission Mgmt", path: "/dashboard/admissions" },
     { icon: <GraduationCap size={22} />, label: "Students", path: "/dashboard/students" },
     { icon: <Receipt size={22} />, label: "Fees Collection", path: "/dashboard/fees-collection" },
     {
@@ -339,7 +372,6 @@ const Sidebar = ({ isCollapsed, toggleSidebar, mobileOpen, closeMobile }) => {
     },
     { icon: <DollarSign size={22} />, label: "Salary & Payroll", path: "/dashboard/payments/outward" },
     { icon: <Receipt size={22} />, label: "Expenses", path: "/dashboard/expenses" },
-    { icon: <FileText size={22} />, label: "Admission Mgmt", path: "/dashboard/admissions" },
     { icon: <Megaphone size={22} />, label: "Announcements", path: "/dashboard/announcements" },
     { icon: <MessageSquare size={22} />, label: "Discussion Forum", path: "/dashboard/forum" },
     { icon: <ListTodo size={22} />, label: "Reminders", path: "/dashboard/reminders" },
@@ -352,23 +384,20 @@ const Sidebar = ({ isCollapsed, toggleSidebar, mobileOpen, closeMobile }) => {
     { icon: <ListTodo size={22} />, label: "Reminders", path: "/dashboard/reminders" },
   ];
 
-  const subAdminItems = [
+  const hrItems = [
     { icon: <LayoutDashboard size={22} />, label: "Dashboard", path: "/dashboard" },
+    { icon: <FileText size={22} />, label: "Admission Mgmt", path: "/dashboard/admissions" },
+    { icon: <GraduationCap size={22} />, label: "Students", path: "/dashboard/students" },
     { icon: <Users size={22} />, label: "Employee Management", path: "/dashboard/hr" },
+  //  { icon: <CalendarCheck size={22} />, label: "Attendance", path: "/dashboard/attendance" },
+    { icon: <UserCheck size={22} />, label: "Leave Requests", path: "/dashboard/leave-request" },
+   // { icon: <DollarSign size={22} />, label: "Payroll", path: "/dashboard/payroll" },
     { icon: <Megaphone size={22} />, label: "Announcements", path: "/dashboard/announcements" },
     { icon: <MessageSquare size={22} />, label: "Discussion Forum", path: "/dashboard/forum" },
-    { icon: <Receipt size={22} />, label: "Fees Collection", path: "/dashboard/fees-collection" },
-    {
-      icon: <CreditCard size={22} />,
-      label: "Payments",
-      subItems: [
-        { label: "Inward", path: "/dashboard/payments/inward" },
-        { label: "Outward", path: "/dashboard/payments/outward" }
-      ]
-    },
-    { icon: <Briefcase size={22} />, label: "Vendor Management", path: "/dashboard/admin/vendors" },
     { icon: <ListTodo size={22} />, label: "Reminders", path: "/dashboard/reminders" },
   ];
+
+
 
   // ================= ROLE BASED NAVIGATION =================
   let currentNavItems = [];
@@ -380,8 +409,10 @@ const Sidebar = ({ isCollapsed, toggleSidebar, mobileOpen, closeMobile }) => {
       : studentItems;
   } else if (role === "parent") {
     currentNavItems = parentItems;
-  } else if (role === "admin" || role === "hr") {
+  } else if (role === "admin") {
     currentNavItems = adminItems;
+  } else if (role === "hr") {
+    currentNavItems = hrItems;
   } else if (role === "sub-admin") {
     currentNavItems = subAdminItems;
   } else if (role === "coach") {

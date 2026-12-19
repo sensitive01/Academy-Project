@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from "react";
+import ReactDOM from "react-dom";
 import api from "../../services/api";
 import { toast } from "react-hot-toast";
 import { 
@@ -237,48 +238,74 @@ const EnquiryManagement = () => {
   if (loading) return <Loading />;
 
   return (
-    <div className="p-0 sm:p-6 space-y-8 max-w-[1600px] mx-auto animate-in fade-in duration-500">
-      {/* Header & Stats Section */}
-      <div className="flex flex-col xl:flex-row gap-6">
-        <div className="flex-1 bg-white p-8 rounded-[32px] shadow-sm border border-slate-100 flex flex-col justify-center relative overflow-hidden group">
-          <div className="absolute -right-8 -top-8 w-32 h-32 bg-brand-50 rounded-full opacity-50 group-hover:scale-150 transition-transform duration-700"></div>
-          <h1 className="text-3xl font-black font-heading text-slate-900 relative z-10 tracking-tight">
-            Enquiry Management
-          </h1>
-          <p className="text-slate-400 mt-2 font-medium relative z-10 max-w-md">Manage your business leads and customer enquiries with standard industrial workflows.</p>
+    <div className="p-4 sm:p-6 space-y-6 animate-in fade-in duration-500 max-w-full">
+      {/* Header & Compact Stats */}
+      <div className="bg-white p-6 rounded-3xl border border-slate-100 shadow-sm flex flex-col xl:flex-row justify-between items-start xl:items-center gap-6">
+        <div>
+          <div className="inline-flex items-center gap-1.5 px-3 py-1 bg-brand-50 text-brand-700 rounded-full text-[11px] font-bold uppercase tracking-wider border border-brand-100 mb-2">
+            <MessageSquare size={13} /> Lead Pipeline
+          </div>
+          <h1 className="text-2xl font-black text-slate-900 tracking-tight">Enquiry Management</h1>
+          <p className="text-slate-500 text-sm font-medium mt-1">
+            Manage your business leads and customer enquiries with standard workflows.
+          </p>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4 flex-[2]">
-          {statsData.map((stat, i) => (
-            <div key={i} className={`${stat.bg} p-6 rounded-[28px] shadow-lg shadow-black/5 border border-white/10 transition-all hover:-translate-y-1 relative overflow-hidden group`}>
-              <div className="absolute right-[-10%] bottom-[-10%] transition-transform group-hover:scale-110 duration-500">
-                {stat.icon}
-              </div>
-              <div className="text-[10px] font-black text-white/70 uppercase tracking-[0.2em] relative z-10">{stat.label}</div>
-              <div className={`text-3xl font-black mt-2 ${stat.color} relative z-10`}>{stat.value}</div>
-              <div className="mt-4 h-1.5 w-12 bg-white/20 rounded-full relative z-10">
-                <div 
-                    className="h-full bg-white rounded-full" 
-                    style={{ width: stat.value > 0 ? '60%' : '0%' }}
-                ></div>
-              </div>
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 w-full xl:w-auto">
+          <div className="bg-slate-50 border border-slate-200/80 rounded-2xl px-4 py-3 flex items-center gap-3 min-w-[130px]">
+            <div className="w-9 h-9 rounded-xl bg-slate-800 text-white flex items-center justify-center shrink-0">
+              <FileText size={17} />
             </div>
-          ))}
+            <div>
+              <p className="text-[10px] font-bold uppercase tracking-wider text-slate-500">Total</p>
+              <p className="text-xl font-black text-slate-900 leading-tight">{stats.total}</p>
+            </div>
+          </div>
+
+          <div className="bg-blue-50/70 border border-blue-100 rounded-2xl px-4 py-3 flex items-center gap-3 min-w-[130px]">
+            <div className="w-9 h-9 rounded-xl bg-blue-600 text-white flex items-center justify-center shrink-0">
+              <Clock size={17} />
+            </div>
+            <div>
+              <p className="text-[10px] font-bold uppercase tracking-wider text-blue-700">New</p>
+              <p className="text-xl font-black text-slate-900 leading-tight">{stats.new}</p>
+            </div>
+          </div>
+
+          <div className="bg-amber-50/70 border border-amber-100 rounded-2xl px-4 py-3 flex items-center gap-3 min-w-[130px]">
+            <div className="w-9 h-9 rounded-xl bg-amber-500 text-white flex items-center justify-center shrink-0">
+              <Phone size={17} />
+            </div>
+            <div>
+              <p className="text-[10px] font-bold uppercase tracking-wider text-amber-700">Contacted</p>
+              <p className="text-xl font-black text-slate-900 leading-tight">{stats.contacted}</p>
+            </div>
+          </div>
+
+          <div className="bg-emerald-50/70 border border-emerald-100 rounded-2xl px-4 py-3 flex items-center gap-3 min-w-[130px]">
+            <div className="w-9 h-9 rounded-xl bg-emerald-600 text-white flex items-center justify-center shrink-0">
+              <CheckCircle size={17} />
+            </div>
+            <div>
+              <p className="text-[10px] font-bold uppercase tracking-wider text-emerald-700">Resolved</p>
+              <p className="text-xl font-black text-slate-900 leading-tight">{stats.resolved}</p>
+            </div>
+          </div>
         </div>
       </div>
 
       {/* Main Content Area */}
-      <div className="space-y-6">
-        <div className="flex flex-col sm:flex-row justify-between items-center gap-6 bg-white p-2 rounded-3xl shadow-sm border border-slate-100">
-            <div className="flex items-center gap-1 bg-slate-100 p-1 rounded-2xl w-full sm:w-auto">
+      <div className="space-y-4">
+        <div className="flex flex-col sm:flex-row justify-between items-center gap-4 bg-white p-2 rounded-2xl shadow-sm border border-slate-100">
+            <div className="flex items-center gap-1 bg-slate-100 p-1 rounded-xl w-full sm:w-auto">
                 {['all', 'new', 'contacted', 'resolved'].map(status => (
                     <button
                         key={status}
                         onClick={() => setFilterStatus(status)}
-                        className={`px-6 py-2.5 rounded-xl text-xs font-black uppercase tracking-wider transition-all ${
+                        className={`px-5 py-2 rounded-lg text-xs font-bold uppercase tracking-wider transition-all ${
                             filterStatus === status 
                             ? 'bg-white text-slate-900 shadow-sm' 
-                            : 'text-slate-400 hover:bg-slate-200/50'
+                            : 'text-slate-500 hover:bg-slate-200/50'
                         }`}
                     >
                         {status}
@@ -290,7 +317,7 @@ const EnquiryManagement = () => {
             </div>
         </div>
 
-        <div className="bg-white rounded-[40px] shadow-xl shadow-slate-200/50 overflow-hidden border border-slate-100">
+        <div className="bg-white rounded-3xl shadow-sm overflow-hidden border border-slate-100">
             <CustomDataTable
                 columns={columns}
                 data={filteredEnquiries}
@@ -302,8 +329,8 @@ const EnquiryManagement = () => {
       </div>
 
       {/* Enquiry Detail Modal */}
-      {showDetailModal && selectedEnquiry && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm animate-in fade-in duration-200">
+      {showDetailModal && selectedEnquiry && ReactDOM.createPortal(
+        <div className="fixed inset-0 z-[9999] flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm animate-in fade-in duration-200">
           <div className="bg-white rounded-2xl shadow-2xl w-full max-w-2xl max-h-[90vh] overflow-y-auto flex flex-col">
             {/* Modal Header */}
             <div className="flex items-center justify-between p-6 border-b border-slate-100 sticky top-0 bg-white/90 backdrop-blur-md z-10 shrink-0">
@@ -415,7 +442,8 @@ const EnquiryManagement = () => {
               </div>
             </div>
           </div>
-        </div>
+        </div>,
+        document.body
       )}
 
       <ConfirmationModal

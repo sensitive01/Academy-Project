@@ -1,6 +1,12 @@
 const mongoose = require('mongoose');
 
 const designationSchema = mongoose.Schema({
+    designationId: {
+        type: String,
+        unique: true,
+        sparse: true,
+        trim: true
+    },
     name: {
         type: String,
         required: true,

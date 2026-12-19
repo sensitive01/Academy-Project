@@ -5,8 +5,11 @@ import toast from "react-hot-toast";
 import CustomDataTable from "../../components/common/DataTable";
 import ConfirmationModal from "../../components/modals/ConfirmationModal";
 import AssignParentStudentsModal from "../../components/modals/AssignParentStudentsModal";
+import { useAuth } from "../../context/AuthContext";
 
 const ParentManagement = () => {
+  const { user } = useAuth();
+  const isAdmin = ["admin", "sub-admin", "hr", "center", "center-hr"].includes(user?.role?.toLowerCase());
   const [parents, setParents] = useState([]);
   const [loadingParents, setLoadingParents] = useState(true);
   const [showForm, setShowForm] = useState(false);
@@ -29,17 +32,21 @@ const ParentManagement = () => {
     { name: 'Name', selector: row => row.name, sortable: true, cell: row => <span className="font-medium text-gray-800">{row.name}</span> },
     { name: 'Email', selector: row => row.email, sortable: true, cell: row => <span className="text-gray-600">{row.email}</span> },
     { name: 'Mobile', selector: row => row.mobile || "N/A" },
-    { name: 'Actions', center: true, cell: row => (
+      { name: 'Actions', center: true, cell: row => (
         <div className="flex justify-center gap-2">
-          <button onClick={() => setSelectedParentForAssignment(row)} className="bg-blue-500 text-white px-3 py-1.5 rounded-lg shadow-sm hover:bg-blue-600 transition" title="Assign Students">
-            <UserPlus size={16} />
-          </button>
+          {isAdmin && (
+            <button onClick={() => setSelectedParentForAssignment(row)} className="bg-blue-500 text-white px-3 py-1.5 rounded-lg shadow-sm hover:bg-blue-600 transition" title="Assign Students">
+              <UserPlus size={16} />
+            </button>
+          )}
           <button onClick={() => fetchChildren(row._id)} className="bg-green-500 text-white px-3 py-1.5 rounded-lg shadow-sm hover:bg-green-600 transition" title="View Children">
             <Users size={16} />
           </button>
-          <button onClick={() => handleDelete(row._id)} className="bg-red-500 text-white px-3 py-1.5 rounded-lg shadow-sm hover:bg-red-600 transition" title="Delete">
-            <Trash2 size={16} />
-          </button>
+          {isAdmin && (
+            <button onClick={() => handleDelete(row._id)} className="bg-red-500 text-white px-3 py-1.5 rounded-lg shadow-sm hover:bg-red-600 transition" title="Delete">
+              <Trash2 size={16} />
+            </button>
+          )}
         </div>
       )
     }
@@ -123,12 +130,14 @@ const ParentManagement = () => {
     <div className="p-6 max-w-6xl mx-auto">
       <div className="flex justify-between items-center mb-6">
         <h1 className="text-2xl font-bold text-gray-800">Parent Management</h1>
-        <button
-          onClick={() => setShowForm(true)}
-          className="bg-brand-600 text-white px-4 py-2 rounded-lg flex items-center gap-2 hover:bg-brand-700"
-        >
-          <UserPlus size={20} /> Add Parent
-        </button>
+        {isAdmin && (
+          <button
+            onClick={() => setShowForm(true)}
+            className="bg-brand-600 text-white px-4 py-2 rounded-lg flex items-center gap-2 hover:bg-brand-700"
+          >
+            <UserPlus size={20} /> Add Parent
+          </button>
+        )}
       </div>
 
       {/* Parent Form */}

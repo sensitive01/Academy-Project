@@ -47,19 +47,29 @@ router.post("/", protect, async (req, res) => {
 //////////////////////////////////////////////////////
 router.get("/", protect, async (req, res) => {
   try {
-    const batches = await Batch.find()
+    const isCenterScoped = ["center", "center-hr", "center-finance"].includes(req.user.role?.toLowerCase()) && req.user.center;
+    const batchQuery = isCenterScoped ? { centers: req.user.center } : {};
+
+    const batches = await Batch.find(batchQuery)
       .populate("courses")
       .populate("centers")
       .populate("semesters.subjects")
       .lean();
       
     const batchesWithCount = await Promise.all(batches.map(async (batch) => {
-      const studentCount = await Student.countDocuments({
+      const studentQuery = {
         "enrolledCourses.batch": batch._id,
         status: "active"
-      });
+      };
+      if (isCenterScoped) {
+        studentQuery.center = req.user.center;
+      }
+      const studentCount = await Student.countDocuments(studentQuery);
       return {
         ...batch,
+        centers: isCenterScoped
+          ? (batch.centers || []).filter(c => (c._id || c).toString() === req.user.center.toString())
+          : batch.centers,
         numberOfStudents: studentCount
       };
     }));
@@ -75,10 +85,14 @@ router.get("/", protect, async (req, res) => {
 //////////////////////////////////////////////////////
 router.get("/progress", protect, async (req, res) => {
   try {
-    const batches = await Batch.find().populate("courses").lean();
+    const isCenterScoped = ["center", "center-hr", "center-finance"].includes(req.user.role?.toLowerCase()) && req.user.center;
+    const batchQuery = isCenterScoped ? { centers: req.user.center } : {};
+    const batches = await Batch.find(batchQuery).populate("courses").lean();
     
     const stats = await Promise.all(batches.map(async (batch) => {
-      const onboardedStudents = await Student.find({ "enrolledCourses.batch": batch._id }).select('_id').lean();
+      const studentQuery = { "enrolledCourses.batch": batch._id };
+      if (isCenterScoped) studentQuery.center = req.user.center;
+      const onboardedStudents = await Student.find(studentQuery).select('_id').lean();
       const onboardedStudentIds = onboardedStudents.map(s => s._id);
       
       const totalStudents = onboardedStudentIds.length;
@@ -123,7 +137,11 @@ router.get("/:id/progress-students", protect, async (req, res) => {
       return res.status(404).json({ message: "Batch not found" });
     }
 
-    const onboardedStudents = await Student.find({ "enrolledCourses.batch": batch._id })
+    const isCenterScoped = ["center", "center-hr", "center-finance"].includes(req.user.role?.toLowerCase()) && req.user.center;
+    const studentQuery = { "enrolledCourses.batch": batch._id };
+    if (isCenterScoped) studentQuery.center = req.user.center;
+
+    const onboardedStudents = await Student.find(studentQuery)
       .populate("center")
       .lean();
       
@@ -341,11 +359,25 @@ router.post("/:id/fees", protect, async (req, res) => {
 //////////////////////////////////////////////////////
 router.get("/:id/fees", protect, async (req, res) => {
   try {
-    const fees = await BatchFee.find({ batch: req.params.id })
+    const isCenterScoped = ["center", "center-hr", "center-finance"].includes(req.user.role?.toLowerCase()) && req.user.center;
+    const feeQuery = { batch: req.params.id };
+    if (isCenterScoped) {
+      feeQuery.centers = req.user.center;
+    }
+
+    const fees = await BatchFee.find(feeQuery)
       .populate("centers", "name")
       .populate("courses", "title name")
       .lean();
-    res.json(fees);
+
+    const scopedFees = isCenterScoped
+      ? fees.map(f => ({
+          ...f,
+          centers: (f.centers || []).filter(c => (c._id || c).toString() === req.user.center.toString())
+        }))
+      : fees;
+
+    res.json(scopedFees);
   } catch (err) {
     res.status(500).json({ message: err.message });
   }

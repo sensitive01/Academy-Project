@@ -31,6 +31,7 @@ const Expenses = ({ hideHeader = false, categoryFilter = null }) => {
   const [employees, setEmployees] = useState([]);
   const [loading, setLoading] = useState(true);
   const [openMenuId, setOpenMenuId] = useState(null);
+  const [menuPosition, setMenuPosition] = useState({ top: 0, bottom: "auto", left: 0 });
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
   const [searchExpense, setSearchExpense] = useState("");
   const [confirmConfig, setConfirmConfig] = useState({ isOpen: false, action: null, id: null });
@@ -206,46 +207,73 @@ const Expenses = ({ hideHeader = false, categoryFilter = null }) => {
     { name: 'Date', selector: row => row.date, sortable: true, cell: row => <span className="text-gray-600 font-mono">{new Date(row.date).toLocaleDateString("en-IN")}</span> },
     { name: 'Status', selector: row => row.status, sortable: true, center: true, width: '120px', cell: row => <StatusBadge status={row.status} /> },
     { name: 'Action', center: true, width: '100px', cell: row => (
-        <div className="relative flex justify-center w-full" style={{ zIndex: openMenuId === row._id ? 9999 : 'auto' }}>
+        <div className="relative flex justify-center w-full">
           <button
             onClick={(e) => {
               e.stopPropagation();
-              setOpenMenuId(openMenuId === row._id ? null : row._id);
+              if (openMenuId === row._id) {
+                setOpenMenuId(null);
+              } else {
+                const rect = e.currentTarget.getBoundingClientRect();
+                const menuWidth = 192;
+                const estimatedHeight = 200;
+                const screenWidth = window.innerWidth;
+                const screenHeight = window.innerHeight;
+                let left = rect.right - menuWidth;
+                if (left < 10) left = 10;
+                if (left + menuWidth > screenWidth) left = screenWidth - menuWidth - 10;
+                const openAbove = rect.bottom + estimatedHeight > screenHeight && rect.top > estimatedHeight;
+                setMenuPosition({
+                  top: openAbove ? "auto" : rect.bottom + 4,
+                  bottom: openAbove ? screenHeight - rect.top + 4 : "auto",
+                  left,
+                });
+                setOpenMenuId(row._id);
+              }
             }}
             className="p-2 hover:bg-slate-100 rounded-lg text-gray-600 transition action-menu-trigger"
           >
             <MoreVertical size={18} />
           </button>
           
-          {openMenuId === row._id && (
-            <div className="absolute right-8 top-0 mt-0 w-48 whitespace-nowrap bg-white border border-gray-100 rounded-xl shadow-[0_4px_20px_rgba(0,0,0,0.15)] z-[9999] text-left overflow-hidden action-menu-content">
-              {user.role === "admin" && row.status === "pending" && (
-                <>
-                  <button onClick={() => { setConfirmConfig({ isOpen: true, action: 'approve', id: row._id }); setOpenMenuId(null); }} className="flex items-center gap-2 w-full px-4 py-2.5 text-sm font-semibold text-green-600 hover:bg-green-50 transition"><CheckCircle size={16} /> Approve</button>
-                  <button onClick={() => { setConfirmConfig({ isOpen: true, action: 'reject', id: row._id }); setOpenMenuId(null); }} className="flex items-center gap-2 w-full px-4 py-2.5 text-sm font-semibold text-red-600 hover:bg-red-50 transition"><XCircle size={16} /> Reject</button>
-                </>
-              )}
-              {user.role === "admin" && row.status === "approved" && (
-                <>
-                  <button onClick={() => { setConfirmConfig({ isOpen: true, action: 'reimburse', id: row._id }); setOpenMenuId(null); }} className="flex items-center gap-2 w-full px-4 py-2.5 text-sm font-semibold text-blue-600 hover:bg-blue-50 transition"><Banknote size={16} /> Reimburse</button>
-                  <button onClick={() => { setConfirmConfig({ isOpen: true, action: 'pay', id: row._id }); setOpenMenuId(null); }} className="flex items-center gap-2 w-full px-4 py-2.5 text-sm font-semibold text-emerald-600 hover:bg-emerald-50 transition"><Banknote size={16} /> Paid</button>
-                </>
-              )}
-              {["reimbursed", "paid"].includes(row.status) && (
-                <button 
-                  onClick={() => {
-                    const filename = row.status === "paid" ? `Payment_${row._id}.pdf` : `Reimbursement_${row._id}.pdf`;
-                    downloadReceipt(`/expenses/${row._id}/receipt`, filename);
-                    setOpenMenuId(null);
-                  }} 
-                  className="flex items-center gap-2 w-full px-4 py-2.5 text-sm font-semibold text-brand-600 hover:bg-brand-50 transition border-b border-gray-100"
+          {openMenuId === row._id &&
+            ReactDOM.createPortal(
+              <>
+                <div className="fixed inset-0 z-[9998]" onClick={() => setOpenMenuId(null)}></div>
+                <div
+                  className="fixed w-48 whitespace-nowrap bg-white border border-gray-100 rounded-xl shadow-[0_10px_40px_-10px_rgba(0,0,0,0.2)] z-[9999] text-left overflow-hidden action-menu-content"
+                  style={{ top: menuPosition.top, bottom: menuPosition.bottom, left: menuPosition.left }}
                 >
-                  <Download size={16} /> Download Voucher
-                </button>
-              )}
-              <button onClick={() => handleDelete(row._id)} className="flex items-center gap-2 w-full px-4 py-2.5 text-sm font-semibold text-red-600 hover:bg-red-50 transition border-t border-gray-100"><Trash2 size={16} /> Delete</button>
-            </div>
-          )}
+                  {["admin", "sub-admin", "center"].includes(user?.role?.toLowerCase()) && row.status === "pending" && (
+                    <>
+                      <button onClick={() => { setConfirmConfig({ isOpen: true, action: 'approve', id: row._id }); setOpenMenuId(null); }} className="flex items-center gap-2 w-full px-4 py-2.5 text-sm font-semibold text-green-600 hover:bg-green-50 transition"><CheckCircle size={16} /> Approve</button>
+                      <button onClick={() => { setConfirmConfig({ isOpen: true, action: 'reject', id: row._id }); setOpenMenuId(null); }} className="flex items-center gap-2 w-full px-4 py-2.5 text-sm font-semibold text-red-600 hover:bg-red-50 transition"><XCircle size={16} /> Reject</button>
+                    </>
+                  )}
+                  {["admin", "sub-admin", "center"].includes(user?.role?.toLowerCase()) && row.status === "approved" && (
+                    <>
+                      <button onClick={() => { setConfirmConfig({ isOpen: true, action: 'reimburse', id: row._id }); setOpenMenuId(null); }} className="flex items-center gap-2 w-full px-4 py-2.5 text-sm font-semibold text-blue-600 hover:bg-blue-50 transition"><Banknote size={16} /> Reimburse</button>
+                      <button onClick={() => { setConfirmConfig({ isOpen: true, action: 'pay', id: row._id }); setOpenMenuId(null); }} className="flex items-center gap-2 w-full px-4 py-2.5 text-sm font-semibold text-emerald-600 hover:bg-emerald-50 transition"><Banknote size={16} /> Paid</button>
+                    </>
+                  )}
+                  {["reimbursed", "paid"].includes(row.status) && (
+                    <button 
+                      onClick={() => {
+                        const filename = row.status === "paid" ? `Payment_${row._id}.pdf` : `Reimbursement_${row._id}.pdf`;
+                        downloadReceipt(`/expenses/${row._id}/receipt`, filename);
+                        setOpenMenuId(null);
+                      }} 
+                      className="flex items-center gap-2 w-full px-4 py-2.5 text-sm font-semibold text-brand-600 hover:bg-brand-50 transition border-b border-gray-100"
+                    >
+                      <Download size={16} /> Download Voucher
+                    </button>
+                  )}
+                  <button onClick={() => handleDelete(row._id)} className="flex items-center gap-2 w-full px-4 py-2.5 text-sm font-semibold text-red-600 hover:bg-red-50 transition border-t border-gray-100"><Trash2 size={16} /> Delete</button>
+                </div>
+              </>,
+              document.body
+            )
+          }
         </div>
       )
     }
@@ -342,12 +370,14 @@ const Expenses = ({ hideHeader = false, categoryFilter = null }) => {
             </p>
           </div>
 
-          <button
-            onClick={() => setIsAddModalOpen(true)}
-            className="flex items-center gap-2 bg-red-600 text-white px-4 py-2 rounded-lg font-semibold hover:bg-red-700"
-          >
-            <Plus size={16} /> Add Expense
-          </button>
+          {["admin", "sub-admin", "center", "center-finance"].includes(user?.role?.toLowerCase()) && (
+            <button
+              onClick={() => setIsAddModalOpen(true)}
+              className="flex items-center gap-2 bg-red-600 text-white px-4 py-2 rounded-lg font-semibold hover:bg-red-700"
+            >
+              <Plus size={16} /> Add Expense
+            </button>
+          )}
         </div>
       )}
 

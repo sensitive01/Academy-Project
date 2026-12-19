@@ -31,8 +31,13 @@ const InwardDashboard = () => {
         let totalOnline = 0;
         let totalVendor = 0;
 
-        // 1. Fetch general inward payments (e.g. online courses and vendor inwards)
-        const res = await api.get(`/finance/payments?type=inward&month=${month}&year=${year}&all=true`);
+        // 1. Fetch general inward payments (e.g. online courses and vendor inwards) and vendor payments
+        const [res, vendorRes, feesRes] = await Promise.all([
+          api.get(`/finance/payments?type=inward&month=${month}&year=${year}&all=true`),
+          api.get('/vendor-payments'),
+          api.get('/student-fees')
+        ]);
+
         const paymentsData = res.data.payments || [];
         paymentsData.forEach(p => {
            if (p.status === 'success' || p.status === 'paid') {
@@ -44,18 +49,42 @@ const InwardDashboard = () => {
            }
         });
 
+        const vendorPayments = vendorRes.data || [];
+        vendorPayments.forEach(vp => {
+          if (vp.status === 'paid' && vp.createdAt) {
+            const d = new Date(vp.createdAt);
+            if (d.getMonth() + 1 === parseInt(month) && d.getFullYear() === parseInt(year)) {
+              totalVendor += Number(vp.amount) || 0;
+            }
+          }
+        });
+
         // 2. Fetch student fees
-        const feesRes = await api.get('/student-fees');
         const allFees = feesRes.data || [];
 
-        const addAmount = (feeType, amount) => {
-           if (feeType === 'Sem' || feeType === 'Term' || feeType === 'Monthly') totalCourse += amount;
-           else if (feeType === 'Council') totalCouncil += amount;
-           else if (feeType === 'Exam') totalExam += amount;
-           else totalOthers += amount; 
+        const addAmount = (fee, amount) => {
+           if (
+             ['Course', 'Sem', 'Term', 'Monthly'].includes(fee.feeType) ||
+             (fee.feeType === 'Other' && ['Course Fees', 'Course Fee'].includes(fee.otherFeeType))
+           ) {
+             totalCourse += amount;
+           } else if (
+             fee.feeType === 'Council' ||
+             (fee.feeType === 'Other' && ['Council Fees', 'Council Fee'].includes(fee.otherFeeType))
+           ) {
+             totalCouncil += amount;
+           } else if (
+             fee.feeType === 'Exam' ||
+             (fee.feeType === 'Other' && ['Exam Fees', 'Exam Fee'].includes(fee.otherFeeType))
+           ) {
+             totalExam += amount;
+           } else {
+             totalOthers += amount;
+           }
         };
 
         allFees.forEach(fee => {
+          if (!fee.student) return;
           if (fee.feeType === 'Both') {
              if (fee.coursePayments && Array.isArray(fee.coursePayments)) {
                fee.coursePayments.forEach(p => {
@@ -83,14 +112,14 @@ const InwardDashboard = () => {
                 if (p.status === 'Approved' && p.paidAt) {
                   const d = new Date(p.paidAt);
                   if (d.getMonth() + 1 === parseInt(month) && d.getFullYear() === parseInt(year)) {
-                     addAmount(fee.feeType, Number(p.amount) || 0);
+                     addAmount(fee, Number(p.amount) || 0);
                   }
                 }
               });
             } else if (fee.status === 'paid' && fee.paidAt) {
               const d = new Date(fee.paidAt);
               if (d.getMonth() + 1 === parseInt(month) && d.getFullYear() === parseInt(year)) {
-                 addAmount(fee.feeType, Number(fee.amount) || 0);
+                 addAmount(fee, Number(fee.amount) || 0);
               }
             }
           }

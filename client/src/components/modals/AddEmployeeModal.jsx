@@ -83,7 +83,14 @@ const AddEmployeeModal = ({ isOpen, onClose, employee = null }) => {
       ]);
       console.log("Centers API:", centerRes.data);
       setDepartments(deptRes.data);
-      setRoles(roleRes.data);
+      const loadedRoles = Array.isArray(roleRes.data) ? roleRes.data : [];
+      const isCenterUser = ["center", "center-hr", "center-finance"].includes(user?.role?.toLowerCase());
+      if (isCenterUser) {
+        setRoles(loadedRoles.filter(r => r.name?.toLowerCase() !== "sub-admin"));
+      } else {
+        const hasSubAdmin = loadedRoles.some(r => r.name?.toLowerCase() === "sub-admin");
+        setRoles(hasSubAdmin ? loadedRoles : [...loadedRoles, { _id: "sub-admin", name: "sub-admin" }]);
+      }
       setDesignations(desigRes.data);
       setCenters(centerRes.data);
       setAvailableSubjects(subRes.data);
@@ -513,19 +520,24 @@ const AddEmployeeModal = ({ isOpen, onClose, employee = null }) => {
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4 bg-amber-50 p-4 rounded-xl border border-amber-100">
                   <div>
                     <label className="block text-xs font-bold text-amber-800 mb-1">System Role <span className="text-red-500">*</span></label>
-                    <select required className="w-full px-3 py-2 rounded-lg border border-slate-200 focus:outline-none focus:border-brand-500 text-sm bg-white" value={formData.role} onChange={(e) => setFormData({...formData, role: e.target.value})}>
+                    <select required className="w-full px-3 py-2 rounded-lg border border-slate-200 focus:outline-none focus:border-brand-500 text-sm bg-white" value={formData.role} onChange={(e) => {
+                      const nextRole = e.target.value;
+                      setFormData({ ...formData, role: nextRole, center: nextRole?.toLowerCase() === "sub-admin" ? "" : formData.center });
+                    }}>
                       {roles.map(r => <option key={r._id} value={r.name}>{r.name}</option>)}
                     </select>
                     <p className="text-[10px] text-amber-600 mt-1">Determines login access</p>
                   </div>
-                  <div>
-                    <label className="block text-xs font-bold text-amber-800 mb-1">Center Assignment <span className="text-red-500">*</span></label>
-                    <select required disabled={['center', 'center-hr'].includes(user?.role?.toLowerCase())} className={`w-full px-3 py-2 rounded-lg border border-slate-200 focus:outline-none focus:border-brand-500 text-sm ${['center', 'center-hr'].includes(user?.role?.toLowerCase()) ? 'bg-slate-100 text-slate-500 cursor-not-allowed' : 'bg-white'}`} value={formData.center} onChange={(e) => setFormData({...formData, center: e.target.value})}>
-                      <option value="">Select Center</option>
-                      {centers.map(c => <option key={c._id} value={c._id}>{c.name}</option>)}
-                    </select>
-                    <p className="text-[10px] text-amber-600 mt-1">Required for employee association</p>
-                  </div>
+                  {formData.role?.toLowerCase() !== "sub-admin" && (
+                    <div>
+                      <label className="block text-xs font-bold text-amber-800 mb-1">Center Assignment <span className="text-red-500">*</span></label>
+                      <select required disabled={['center', 'center-hr'].includes(user?.role?.toLowerCase())} className={`w-full px-3 py-2 rounded-lg border border-slate-200 focus:outline-none focus:border-brand-500 text-sm ${['center', 'center-hr'].includes(user?.role?.toLowerCase()) ? 'bg-slate-100 text-slate-500 cursor-not-allowed' : 'bg-white'}`} value={formData.center} onChange={(e) => setFormData({...formData, center: e.target.value})}>
+                        <option value="">Select Center</option>
+                        {centers.map(c => <option key={c._id} value={c._id}>{c.name}</option>)}
+                      </select>
+                      <p className="text-[10px] text-amber-600 mt-1">Required for employee association</p>
+                    </div>
+                  )}
                 </div>
               </div>
 

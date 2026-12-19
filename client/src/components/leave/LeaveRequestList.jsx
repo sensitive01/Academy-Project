@@ -220,7 +220,7 @@ const LeaveRequestList = ({ showApplyButton = true, onlyMine = false, context = 
     },
     {
       name: 'Status', selector: row => row.status, sortable: true, width: '150px', cell: row => (
-        ["admin", "center", "center-hr"].includes(user?.role?.toLowerCase()) ? (
+        ["admin", "sub-admin", "hr", "center", "center-hr"].includes(user?.role?.toLowerCase()) ? (
           <div className="relative">
             <select
               value={row.status}
@@ -262,7 +262,7 @@ const LeaveRequestList = ({ showApplyButton = true, onlyMine = false, context = 
           <button onClick={() => fetchLeaveDetails(row._id)} className="text-blue-600 hover:text-blue-800 transition">
             <Eye size={18} />
           </button>
-          {(user?.role === "admin" || (row.userId === user?._id && row.status === "pending")) && (
+          {(["admin", "sub-admin", "hr", "center", "center-hr"].includes(user?.role?.toLowerCase()) || (row.userId === user?._id && row.status === "pending")) && (
             <button onClick={() => confirmDelete(row._id)} className="text-red-500 hover:text-red-700 transition">
               <Trash2 size={18} />
             </button>

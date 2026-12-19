@@ -2,6 +2,7 @@ import React, { useState, useEffect } from "react";
 import { Users, Briefcase, CalendarCheck, DollarSign, UserCheck, Building2, Layers } from "lucide-react";
 import api from "../../services/api";
 import toast from "react-hot-toast";
+import { useAuth } from "../../context/AuthContext";
 
 import AddEmployeeModal from "../../components/modals/AddEmployeeModal";
 import TakeAttendanceModal from "../../components/modals/TakeAttendanceModal";
@@ -439,7 +440,9 @@ const EmployeeTable = ({ employees, loading, onEdit, onView, onToggleStatus, onD
 
 
 const EmployeeManagement = () => {
-  const [activeTab, setActiveTab] = useState("employee");
+  const { user } = useAuth();
+  const isFinance = user?.role?.toLowerCase() === "finance";
+  const [activeTab, setActiveTab] = useState(isFinance ? "payroll" : "employee");
 
   const handleTabChange = (tabId) => {
     setActiveTab(tabId);
@@ -552,7 +555,7 @@ const EmployeeManagement = () => {
     return () => window.removeEventListener('popstate', handlePopState);
   }, [employees]);
 
-  const tabs = [
+  const allTabs = [
     { id: "employee", label: "Employee", icon: <Users size={18} /> },
     { id: "coach", label: "Coach", icon: <Briefcase size={18} /> },
     { id: "attendance", label: "Attendance", icon: <CalendarCheck size={18} /> },
@@ -561,6 +564,8 @@ const EmployeeManagement = () => {
     { id: "department", label: "Department", icon: <Building2 size={18} /> },
     { id: "designation", label: "Designation", icon: <Layers size={18} /> },
   ];
+
+  const tabs = isFinance ? allTabs.filter((t) => t.id === "payroll") : allTabs;
 
   return (
     <div className="space-y-6">
@@ -576,6 +581,7 @@ const EmployeeManagement = () => {
       <TakeAttendanceModal
         isOpen={isAttendanceModalOpen}
         onClose={() => setIsAttendanceModalOpen(false)}
+        context="employee"
       />
 
             {viewingProfile ? (

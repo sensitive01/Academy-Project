@@ -19,7 +19,19 @@ router.get('/', async (req, res) => {
 // @access  Private/Admin
 router.post('/', async (req, res) => {
     try {
-        const { name, description, status } = req.body;
+        const { departmentId, name, description, status } = req.body;
+        const trimmedId = departmentId ? String(departmentId).trim() : '';
+        if (!trimmedId) {
+            return res.status(400).json({ message: 'Department ID is required' });
+        }
+
+        const idExists = await Department.findOne({
+            departmentId: { $regex: new RegExp(`^${trimmedId.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`, 'i') }
+        });
+        if (idExists) {
+            return res.status(400).json({ message: 'Department ID already exists' });
+        }
+
         const departmentExists = await Department.findOne({ name });
 
         if (departmentExists) {
@@ -27,6 +39,7 @@ router.post('/', async (req, res) => {
         }
 
         const department = await Department.create({
+            departmentId: trimmedId,
             name,
             description,
             status
@@ -46,6 +59,20 @@ router.put('/:id', async (req, res) => {
         const department = await Department.findById(req.params.id);
 
         if (department) {
+            if (req.body.departmentId !== undefined) {
+                const trimmedId = String(req.body.departmentId).trim();
+                if (!trimmedId) {
+                    return res.status(400).json({ message: 'Department ID is required' });
+                }
+                const idExists = await Department.findOne({
+                    _id: { $ne: department._id },
+                    departmentId: { $regex: new RegExp(`^${trimmedId.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`, 'i') }
+                });
+                if (idExists) {
+                    return res.status(400).json({ message: 'Department ID already exists' });
+                }
+                department.departmentId = trimmedId;
+            }
             department.name = req.body.name || department.name;
             department.description = req.body.description || department.description;
             department.status = req.body.status || department.status;

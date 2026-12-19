@@ -4,12 +4,13 @@ import api from "../../services/api";
 import Payroll from "../../pages/finance/Payroll";
 import CustomDataTable from "../../components/common/DataTable";
 import Loading from "../../components/common/Loading";
-import { Search, RotateCcw } from "lucide-react";
+import { Search, RotateCcw, Eye, Edit2, Trash2 } from "lucide-react";
 import toast from "react-hot-toast";
 import MultiSelectDropdown from "../../components/common/MultiSelectDropdown";
 import StudentFilterBar from "../../components/common/StudentFilterBar";
+import ConfirmationModal from "../../components/modals/ConfirmationModal";
 
-const Attendance = ({ employeeOnly = false, studentOnly = false, internOnly = false, hideHeader = false, refreshTrigger = 0 }) => {
+const Attendance = ({ employeeOnly = false, studentOnly = false, internOnly = false, hideHeader = false, refreshTrigger = 0, actionButtons = null }) => {
   const { user, token } = useAuth();
   const [photo, setPhoto] = useState(null);
   const [attendanceList, setAttendanceList] = useState([]);
@@ -26,6 +27,9 @@ const Attendance = ({ employeeOnly = false, studentOnly = false, internOnly = fa
   const [filterTo, setFilterTo] = useState("");
   const [activeTab, setActiveTab] = useState("attendance");
   const [logoutModal, setLogoutModal] = useState(null);
+  const [editModal, setEditModal] = useState(null);
+  const [confirmDelete, setConfirmDelete] = useState({ isOpen: false, id: null });
+  const canManageAttendance = ["admin", "sub-admin", "hr", "center", "center-hr"].includes(user?.role?.toLowerCase());
 
   // New Filter States for Student Attendance
   const [filterType, setFilterType] = useState([]);
@@ -264,8 +268,8 @@ const Attendance = ({ employeeOnly = false, studentOnly = false, internOnly = fa
         const matchFrom = filterFrom ? new Date(a.date) >= new Date(filterFrom) : true;
         const matchTo = filterTo ? new Date(a.date) <= new Date(filterTo) : true;
 
-        // NON-ADMIN: show only self (except for center role which sees all in their center)
-        const matchUser = !["admin", "center"].includes(user?.role) ? a.name === user?.name : true;
+        // NON-ADMIN: show only self (except for center/center-hr role which sees all in their center)
+        const matchUser = !["admin", "center", "center-hr"].includes(user?.role?.toLowerCase()) ? a.name === user?.name : true;
 
         // ROLE FILTERS
         let matchRole = true;
@@ -364,20 +368,45 @@ const Attendance = ({ employeeOnly = false, studentOnly = false, internOnly = fa
     { name: 'Logout', selector: row => row.logoutTime, sortable: true, cell: row => formatTime12Hour(row.logoutTime) },
     { name: 'Hours', selector: row => calculateWorkingHours(row.loginTime, row.logoutTime), center: true },
     {
-      name: 'Action', center: true, width: '200px', cell: row => (
-        <div className="flex justify-center gap-2 flex-nowrap">
+      name: 'Action', center: true, width: '180px', cell: row => (
+        <div className="flex justify-center items-center gap-1.5 flex-nowrap">
           <button
             onClick={() => setViewModal(row)}
-            className="bg-brand-600 text-white px-3 py-1.5 rounded-lg text-xs font-semibold hover:bg-brand-700 transition shadow-sm whitespace-nowrap"
+            className="p-2 text-brand-600 hover:bg-brand-50 rounded-lg transition-colors border border-transparent hover:border-brand-200"
+            title="View"
           >
-            View
+            <Eye size={17} />
           </button>
+          {canManageAttendance && (
+            <>
+              <button
+                onClick={() => setEditModal({
+                  _id: row._id,
+                  name: row.name,
+                  date: row.date ? new Date(row.date).toISOString().slice(0, 10) : "",
+                  loginTime: row.loginTime ? row.loginTime.slice(0, 5) : "",
+                  logoutTime: row.logoutTime ? row.logoutTime.slice(0, 5) : "",
+                })}
+                className="p-2 text-amber-600 hover:bg-amber-50 rounded-lg transition-colors border border-transparent hover:border-amber-200"
+                title="Edit"
+              >
+                <Edit2 size={17} />
+              </button>
+              <button
+                onClick={() => setConfirmDelete({ isOpen: true, id: row._id })}
+                className="p-2 text-red-600 hover:bg-red-50 rounded-lg transition-colors border border-transparent hover:border-red-200"
+                title="Delete"
+              >
+                <Trash2 size={17} />
+              </button>
+            </>
+          )}
           {user.role !== "admin" &&
             new Date(row.date).toISOString().slice(0, 10) === todayDate && (
               <button
                 disabled={!!row.logoutTime}
                 onClick={() => setLogoutModal(row)}
-                className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition shadow-sm ${row.logoutTime
+                className={`px-2.5 py-1 rounded-lg text-xs font-semibold transition shadow-sm ${row.logoutTime
                     ? "bg-gray-200 text-gray-500 cursor-not-allowed"
                     : "bg-green-500 text-white hover:bg-green-600"
                   }`}
@@ -632,7 +661,7 @@ const Attendance = ({ employeeOnly = false, studentOnly = false, internOnly = fa
                       />
                     </div>
 
-                    <div className="flex gap-4 w-full md:w-auto">
+                    <div className="flex gap-4 items-end flex-wrap w-full md:w-auto">
                       <div className="flex flex-col">
                         <label htmlFor="filterFrom" className="text-sm pl-2 font-semibold text-slate-700 mb-1">
                           Start Date :
@@ -658,6 +687,7 @@ const Attendance = ({ employeeOnly = false, studentOnly = false, internOnly = fa
                           className="border border-slate-300 px-4 py-2 rounded-xl shadow-sm focus:outline-none focus:border-brand-500 transition"
                         />
                       </div>
+                      {actionButtons}
                     </div>
                   </div>
 
@@ -778,6 +808,125 @@ const Attendance = ({ employeeOnly = false, studentOnly = false, internOnly = fa
             </div>
           </div>
         )}
+
+        {editModal && (
+          <div
+            className="fixed inset-0 bg-black/40 backdrop-blur-sm flex items-center justify-center z-50 p-4"
+            onClick={() => setEditModal(null)}
+          >
+            <div
+              className="bg-white w-full max-w-md p-6 rounded-2xl shadow-2xl relative"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <button
+                onClick={() => setEditModal(null)}
+                className="absolute top-3 right-4 text-slate-400 hover:text-slate-700"
+              >
+                ✕
+              </button>
+              <h3 className="text-xl font-semibold mb-4 text-slate-800">Edit Attendance</h3>
+              <form
+                onSubmit={async (e) => {
+                  e.preventDefault();
+                  try {
+                    await api.put(
+                      `/attendance/${editModal._id}`,
+                      {
+                        date: editModal.date,
+                        loginTime: editModal.loginTime,
+                        logoutTime: editModal.logoutTime,
+                      },
+                      { headers: { Authorization: `Bearer ${token}` } }
+                    );
+                    toast.success("Attendance updated successfully");
+                    setEditModal(null);
+                    fetchAttendance();
+                  } catch (err) {
+                    toast.error(err.response?.data?.message || "Failed to update attendance");
+                  }
+                }}
+                className="space-y-4"
+              >
+                <div>
+                  <label className="block text-xs font-semibold text-slate-500 mb-1">Name</label>
+                  <input
+                    type="text"
+                    value={editModal.name || ""}
+                    disabled
+                    className="w-full px-3 py-2 border border-slate-200 rounded-xl bg-slate-50 text-slate-600 text-sm"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-semibold text-slate-500 mb-1">Date</label>
+                  <input
+                    type="date"
+                    required
+                    value={editModal.date}
+                    onChange={(e) => setEditModal({ ...editModal, date: e.target.value })}
+                    className="w-full px-3 py-2 border border-slate-200 rounded-xl text-sm"
+                  />
+                </div>
+                <div className="grid grid-cols-2 gap-3">
+                  <div>
+                    <label className="block text-xs font-semibold text-slate-500 mb-1">Login Time</label>
+                    <input
+                      type="time"
+                      required
+                      value={editModal.loginTime}
+                      onChange={(e) => setEditModal({ ...editModal, loginTime: e.target.value })}
+                      className="w-full px-3 py-2 border border-slate-200 rounded-xl text-sm"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-semibold text-slate-500 mb-1">Logout Time</label>
+                    <input
+                      type="time"
+                      value={editModal.logoutTime}
+                      onChange={(e) => setEditModal({ ...editModal, logoutTime: e.target.value })}
+                      className="w-full px-3 py-2 border border-slate-200 rounded-xl text-sm"
+                    />
+                  </div>
+                </div>
+                <div className="flex justify-end gap-3 pt-2">
+                  <button
+                    type="button"
+                    onClick={() => setEditModal(null)}
+                    className="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-semibold"
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="submit"
+                    className="px-4 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-semibold"
+                  >
+                    Save Changes
+                  </button>
+                </div>
+              </form>
+            </div>
+          </div>
+        )}
+
+        <ConfirmationModal
+          isOpen={confirmDelete.isOpen}
+          onClose={() => setConfirmDelete({ isOpen: false, id: null })}
+          onConfirm={async () => {
+            try {
+              await api.delete(`/attendance/${confirmDelete.id}`, {
+                headers: { Authorization: `Bearer ${token}` },
+              });
+              toast.success("Attendance deleted successfully");
+              setConfirmDelete({ isOpen: false, id: null });
+              fetchAttendance();
+            } catch (err) {
+              toast.error(err.response?.data?.message || "Failed to delete attendance");
+            }
+          }}
+          title="Delete Attendance"
+          message="Are you sure you want to delete this attendance record?"
+          confirmText="Delete"
+          type="danger"
+        />
 
       </div>
     </div>

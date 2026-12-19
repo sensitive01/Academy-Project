@@ -10,7 +10,7 @@ const { protect } = require('../middleware/authMiddleware');
 const { createInAppNotification } = require('../utils/notificationUtils');
 
 const isAdmin = (req, res, next) => {
-  if (req.user && req.user.role === 'admin') {
+  if (req.user && ['admin', 'sub-admin', 'center'].includes(req.user.role?.toLowerCase())) {
     next();
   } else {
     res.status(403).json({ message: 'Access denied: Admins only' });
@@ -63,6 +63,10 @@ router.get('/', protect, async (req, res) => {
       .sort({ createdAt: -1 });
 
     marks = marks.filter(m => m.student != null);
+    if (['center', 'center-hr', 'center-finance'].includes(req.user.role?.toLowerCase()) && req.user.center) {
+      const centerId = req.user.center.toString();
+      marks = marks.filter(m => (m.student.center?._id || m.student.center)?.toString() === centerId);
+    }
     const exams = await Exam.find().sort({ createdAt: -1 }).lean();
 
     marks = marks.map(mark => {

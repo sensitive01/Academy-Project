@@ -4,8 +4,9 @@ import { X, Camera, CheckCircle, Search, ChevronDown } from "lucide-react";
 import api from "../../services/api";
 import toast from "react-hot-toast";
 
-const TakeAttendanceModal = ({ isOpen, onClose, onSuccess }) => {
-  const [type, setType] = useState("employee"); // employee | student | intern
+const TakeAttendanceModal = ({ isOpen, onClose, onSuccess, context = "all" }) => {
+  const defaultType = context === "student" ? "student" : "employee";
+  const [type, setType] = useState(defaultType); // employee | student | intern
   const [employees, setEmployees] = useState([]);
   const [students, setStudents] = useState([]);
   const [loading, setLoading] = useState(false);
@@ -20,7 +21,7 @@ const TakeAttendanceModal = ({ isOpen, onClose, onSuccess }) => {
   useEffect(() => {
     if (isOpen) {
       fetchData();
-      setType("employee");
+      setType(defaultType);
       setSelectedUser("");
       setSearchQuery("");
       setIsDropdownOpen(false);
@@ -151,18 +152,20 @@ const TakeAttendanceModal = ({ isOpen, onClose, onSuccess }) => {
         </div>
 
         <form onSubmit={handleSubmit} className="p-6 space-y-6 overflow-y-auto scrollbar-thin">
-          <div className="space-y-3">
-            <label className="block text-sm font-semibold text-gray-700">Select Type</label>
-            <select
-              value={type}
-              onChange={(e) => { setType(e.target.value); setSelectedUser(""); }}
-              className="w-full border border-gray-200 rounded-xl focus:border-brand-500 focus:ring-brand-500 bg-gray-50/50 px-4 py-2.5 text-sm outline-none"
-            >
-              <option value="employee">Employee</option>
-              <option value="student">Student</option>
-              <option value="intern">Intern</option>
-            </select>
-          </div>
+          {context !== "employee" && (
+            <div className="space-y-3">
+              <label className="block text-sm font-semibold text-gray-700">Select Type</label>
+              <select
+                value={type}
+                onChange={(e) => { setType(e.target.value); setSelectedUser(""); }}
+                className="w-full border border-gray-200 rounded-xl focus:border-brand-500 focus:ring-brand-500 bg-gray-50/50 px-4 py-2.5 text-sm outline-none"
+              >
+                {context !== "student" && <option value="employee">Employee</option>}
+                <option value="student">Student</option>
+                <option value="intern">Intern</option>
+              </select>
+            </div>
+          )}
 
           <div className="space-y-3 relative">
             <label className="block text-sm font-semibold text-gray-700">Select Name</label>
@@ -182,7 +185,8 @@ const TakeAttendanceModal = ({ isOpen, onClose, onSuccess }) => {
                   }}
                   onFocus={() => setIsDropdownOpen(true)}
                   onBlur={() => setTimeout(() => setIsDropdownOpen(false), 200)}
-                  className="w-full bg-transparent outline-none text-sm text-gray-700 placeholder:text-gray-400"
+                  className="no-focus-border w-full bg-transparent border-0 outline-none focus:outline-none focus:ring-0 focus:border-0 shadow-none text-sm text-gray-700 placeholder:text-gray-400"
+                  style={{ boxShadow: "none" }}
                 />
                 <ChevronDown size={16} className="text-gray-400 ml-2 shrink-0" />
               </div>

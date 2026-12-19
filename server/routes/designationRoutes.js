@@ -19,7 +19,19 @@ router.get('/', async (req, res) => {
 // @access  Private/Admin
 router.post('/', async (req, res) => {
     try {
-        const { name, description, status } = req.body;
+        const { designationId, name, description, status } = req.body;
+        const trimmedId = designationId ? String(designationId).trim() : '';
+        if (!trimmedId) {
+            return res.status(400).json({ message: 'Designation ID is required' });
+        }
+
+        const idExists = await Designation.findOne({
+            designationId: { $regex: new RegExp(`^${trimmedId.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`, 'i') }
+        });
+        if (idExists) {
+            return res.status(400).json({ message: 'Designation ID already exists' });
+        }
+
         const designationExists = await Designation.findOne({ name });
 
         if (designationExists) {
@@ -27,6 +39,7 @@ router.post('/', async (req, res) => {
         }
 
         const designation = await Designation.create({
+            designationId: trimmedId,
             name,
             description,
             status
@@ -46,6 +59,20 @@ router.put('/:id', async (req, res) => {
         const designation = await Designation.findById(req.params.id);
 
         if (designation) {
+            if (req.body.designationId !== undefined) {
+                const trimmedId = String(req.body.designationId).trim();
+                if (!trimmedId) {
+                    return res.status(400).json({ message: 'Designation ID is required' });
+                }
+                const idExists = await Designation.findOne({
+                    _id: { $ne: designation._id },
+                    designationId: { $regex: new RegExp(`^${trimmedId.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`, 'i') }
+                });
+                if (idExists) {
+                    return res.status(400).json({ message: 'Designation ID already exists' });
+                }
+                designation.designationId = trimmedId;
+            }
             designation.name = req.body.name || designation.name;
             designation.description = req.body.description || designation.description;
             designation.status = req.body.status || designation.status;

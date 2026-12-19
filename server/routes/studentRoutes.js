@@ -462,9 +462,12 @@ router.put(
         return res.status(404).json({ message: "Student not found" });
       }
 
-      // Check authorization: Admin or the student themselves
-      if (req.user.role !== 'admin' && student.user?.toString() !== req.user._id.toString()) {
+      // Check authorization: Admin, Sub-Admin, HR, Center Admin or the student themselves
+      if (!['admin', 'sub-admin', 'hr', 'center', 'center-hr'].includes(req.user.role) && student.user?.toString() !== req.user._id.toString()) {
         return res.status(403).json({ message: "Not authorized to update this profile" });
+      }
+      if (['center', 'center-hr'].includes(req.user.role) && req.user.center && student.center?.toString() !== req.user.center.toString()) {
+        return res.status(403).json({ message: "Not authorized to update student from another center" });
       }
 
       const data = { ...req.body };
@@ -603,7 +606,7 @@ router.put(
         const updateData = {};
 
         if (req.body.email && req.body.email !== user.email) {
-          if (req.user.role !== 'admin') {
+          if (!['admin', 'sub-admin', 'hr', 'center', 'center-hr'].includes(req.user.role)) {
             // Verify OTP for email change for non-admin
             const { otp } = req.body;
             if (!otp) {
@@ -662,7 +665,7 @@ router.put(
 // DELETE STUDENT (Deletes BOTH User + Student)
 // ======================================================
 const adminOrCenter = (req, res, next) => {
-  if (req.user && ['admin', 'hr', 'sub-admin', 'center', 'center-hr', 'center-finance'].includes(req.user.role?.toLowerCase())) {
+  if (req.user && ['admin', 'hr', 'sub-admin', 'finance', 'center', 'center-hr', 'center-finance'].includes(req.user.role?.toLowerCase())) {
     next();
   } else {
     res.status(403).json({ message: 'Not authorized: Access denied' });
@@ -1018,8 +1021,8 @@ router.post("/:id/promote-intern", protect, async (req, res) => {
   try {
     const { vendorId, location, startDate, endDate, paymentBy, salary, vendorPayment, referralCharge, isNewPeriod } = req.body;
 
-    if (req.user.role !== 'admin' && req.user.role !== 'hr') {
-      return res.status(403).json({ message: "Only admin or HR can promote a student" });
+    if (!['admin', 'sub-admin', 'hr', 'center', 'center-hr'].includes(req.user.role)) {
+      return res.status(403).json({ message: "Only admin, HR, or center admin can promote a student" });
     }
 
     const student = await Student.findById(req.params.id);
@@ -1091,8 +1094,8 @@ router.post("/bulk-promote-intern", protect, async (req, res) => {
   try {
     const { studentIds, vendorId, location, startDate, endDate, paymentBy, salary, vendorPayment, referralCharge, isNewPeriod } = req.body;
 
-    if (req.user.role !== 'admin' && req.user.role !== 'hr') {
-      return res.status(403).json({ message: "Only admin or HR can promote students" });
+    if (!['admin', 'sub-admin', 'hr', 'center', 'center-hr'].includes(req.user.role)) {
+      return res.status(403).json({ message: "Only admin, HR, or center admin can promote students" });
     }
 
     if (!Array.isArray(studentIds) || studentIds.length === 0) {
@@ -1158,7 +1161,7 @@ router.post("/bulk-promote-academic", protect, async (req, res) => {
   try {
     const { studentIds } = req.body;
 
-    if (req.user.role !== 'admin' && req.user.role !== 'hr' && req.user.role !== 'center') {
+    if (!['admin', 'sub-admin', 'hr', 'center', 'center-hr'].includes(req.user.role)) {
       return res.status(403).json({ message: "Not authorized to promote students" });
     }
 
@@ -1229,7 +1232,7 @@ router.post("/bulk-upload-preview", protect, async (req, res) => {
   try {
     const { students } = req.body;
 
-    if (req.user.role !== 'admin' && req.user.role !== 'hr' && req.user.role !== 'center') {
+    if (!['admin', 'sub-admin', 'hr', 'center', 'center-hr'].includes(req.user.role)) {
       return res.status(403).json({ message: "Not authorized to perform bulk upload" });
     }
 
@@ -1355,7 +1358,7 @@ router.post("/bulk-upload", protect, async (req, res) => {
   try {
     const { recordsToProcess } = req.body;
 
-    if (req.user.role !== 'admin' && req.user.role !== 'hr' && req.user.role !== 'center') {
+    if (!['admin', 'sub-admin', 'hr', 'center', 'center-hr'].includes(req.user.role)) {
       return res.status(403).json({ message: "Not authorized to perform bulk upload" });
     }
 
@@ -1534,7 +1537,7 @@ router.post("/bulk-upload", protect, async (req, res) => {
 //////////////////////////////////////////////////////
 router.post("/bulk-edit", protect, async (req, res) => {
   try {
-    if (req.user.role !== 'admin' && req.user.role !== 'hr') {
+    if (!['admin', 'sub-admin', 'hr', 'center', 'center-hr'].includes(req.user.role)) {
       return res.status(403).json({ message: "Not authorized" });
     }
 
@@ -1632,7 +1635,7 @@ router.post("/bulk-edit", protect, async (req, res) => {
 //////////////////////////////////////////////////////
 router.post("/bulk-edit-confirm", protect, async (req, res) => {
   try {
-    if (req.user.role !== 'admin' && req.user.role !== 'hr') {
+    if (!['admin', 'sub-admin', 'hr', 'center', 'center-hr'].includes(req.user.role)) {
       return res.status(403).json({ message: "Not authorized" });
     }
 

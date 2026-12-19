@@ -1,9 +1,10 @@
 const express = require('express');
 const router = express.Router();
 const HallTicket = require('../models/HallTicket');
+const { protect } = require('../middleware/authMiddleware');
 
 // Get all hall tickets
-router.get('/', async (req, res) => {
+router.get('/', protect, async (req, res) => {
   try {
     const hallTickets = await HallTicket.find()
       .populate({
@@ -23,6 +24,21 @@ router.get('/', async (req, res) => {
         ]
       })
       .sort({ createdAt: -1 });
+
+    if (['center', 'center-hr', 'center-finance'].includes(req.user?.role?.toLowerCase()) && req.user.center) {
+      const centerId = req.user.center.toString();
+      const filtered = hallTickets
+        .map(ht => {
+          const doc = ht.toObject();
+          const examHasCenter = doc.exam?.centers?.some(c => (c._id || c).toString() === centerId);
+          doc.students = (doc.students || []).filter(s => (s.center?._id || s.center)?.toString() === centerId);
+          if (!examHasCenter || doc.students.length === 0) return null;
+          return doc;
+        })
+        .filter(Boolean);
+      return res.json(filtered);
+    }
+
     res.json(hallTickets);
   } catch (error) {
     res.status(500).json({ message: error.message });

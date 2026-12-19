@@ -79,7 +79,7 @@ router.put("/:id", protect, async (req, res) => {
 
     if (
       post.user.toString() !== req.user._id.toString() &&
-      req.user.role !== "admin"
+      !["admin", "sub-admin"].includes(req.user.role)
     ) {
       return res.status(403).json({ message: "Not authorized" });
     }
@@ -164,7 +164,7 @@ router.delete("/:postId/reply/:replyId", protect, async (req, res) => {
 
     if (
       reply.user.toString() !== req.user._id.toString() &&
-      req.user.role !== "admin"
+      !["admin", "sub-admin"].includes(req.user.role)
     ) {
       return res.status(403).json({ message: "Not authorized" });
     }
@@ -190,7 +190,7 @@ router.delete("/:id", protect, async (req, res) => {
 
     if (
       post.user.toString() !== req.user._id.toString() &&
-      req.user.role !== "admin"
+      !["admin", "sub-admin"].includes(req.user.role)
     ) {
       return res.status(403).json({ message: "Not authorized" });
     }
@@ -209,7 +209,7 @@ router.delete("/:id", protect, async (req, res) => {
 // ========================================
 router.put("/:id/pin", protect, async (req, res) => {
   try {
-    if (req.user.role !== "admin")
+    if (!["admin", "sub-admin"].includes(req.user.role))
       return res.status(403).json({ message: "Admin only action" });
 
     const post = await ForumPost.findById(req.params.id);

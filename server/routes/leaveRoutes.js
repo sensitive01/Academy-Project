@@ -297,7 +297,7 @@ async function appendLeaveBalances(leaves) {
 }
 
 const adminOrCenter = (req, res, next) => {
-  if (req.user && ["admin", "hr", "center", "center-hr"].includes(req.user.role?.toLowerCase())) {
+  if (req.user && ["admin", "sub-admin", "hr", "center", "center-hr"].includes(req.user.role?.toLowerCase())) {
     next();
   } else {
     res.status(403).json({ message: "Not authorized" });

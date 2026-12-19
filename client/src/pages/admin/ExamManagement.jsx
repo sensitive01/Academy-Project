@@ -30,7 +30,8 @@ const templates = [
 const ExamManagement = () => {
   const navigate = useNavigate();
   const { user } = useAuth();
-  const isAdmin = user?.role === "admin";
+  const isAdmin = ["admin", "sub-admin", "center"].includes(user?.role?.toLowerCase());
+  const canViewExtraTabs = isAdmin;
 
   const [activeTab, setActiveTab] = useState("exams");
 
@@ -1136,26 +1137,28 @@ const ExamManagement = () => {
     }
   ];
 
-  if (isAdmin) {
-    examColumns.push({
-      name: "Actions",
-      center: true,
-      width: "140px",
-      cell: row => (
-        <div className="flex justify-center gap-2">
-          <button onClick={() => openViewModal(row)} className="p-2 text-brand-600 hover:bg-brand-50 rounded-lg transition-colors" title="View Schedule">
-            <Layers size={18} />
-          </button>
-          <button onClick={() => openModal(row)} className="p-2 text-red-600 hover:bg-red-50 rounded-lg transition-colors">
-            <Edit size={18} />
-          </button>
-          <button onClick={() => handleDeleteClick(row._id)} className="p-2 text-red-600 hover:bg-red-50 rounded-lg transition-colors">
-            <Trash2 size={18} />
-          </button>
-        </div>
-      )
-    });
-  }
+  examColumns.push({
+    name: "Actions",
+    center: true,
+    width: isAdmin ? "140px" : "80px",
+    cell: row => (
+      <div className="flex justify-center gap-2">
+        <button onClick={() => openViewModal(row)} className="p-2 text-brand-600 hover:bg-brand-50 rounded-lg transition-colors" title="View Schedule">
+          <Layers size={18} />
+        </button>
+        {isAdmin && (
+          <>
+            <button onClick={() => openModal(row)} className="p-2 text-red-600 hover:bg-red-50 rounded-lg transition-colors" title="Edit Exam">
+              <Edit size={18} />
+            </button>
+            <button onClick={() => handleDeleteClick(row._id)} className="p-2 text-red-600 hover:bg-red-50 rounded-lg transition-colors" title="Delete Exam">
+              <Trash2 size={18} />
+            </button>
+          </>
+        )}
+      </div>
+    )
+  });
 
   const paymentExamColumns = [
     { name: "S.No", selector: (row, i) => i + 1, width: "70px", center: true },
@@ -1940,59 +1943,9 @@ const ExamManagement = () => {
             <h1 className="text-2xl font-bold text-slate-900">Examination Management</h1>
             <p className="text-sm text-slate-500">Manage academy examinations, schedules, and student results</p>
           </div>
-          <div className="flex gap-2 items-center">
-            {isAdmin && activeTab === "exams" && (
-              <button onClick={() => openModal()} className="bg-brand-600 text-white px-4 py-2 rounded-xl flex items-center gap-2 hover:bg-brand-700 transition-all shadow-lg shadow-brand-600/20 font-bold">
-                <Plus size={20} /> Add Exam
-              </button>
-            )}
-            {isAdmin && activeTab === "marks" && (
-              <>
-                <div className="relative">
-                  <button
-                    type="button"
-                    onClick={() => setShowBulkMenu(prev => !prev)}
-                    className="bg-indigo-600 text-white px-4 py-2 rounded-xl flex items-center gap-2 hover:bg-indigo-700 transition-all shadow-lg shadow-indigo-600/20 font-bold"
-                  >
-                    <Upload size={18} /> Bulk Actions <ChevronDown size={16} className={`transition-transform duration-200 ${showBulkMenu ? 'rotate-180' : ''}`} />
-                  </button>
-                  {showBulkMenu && (
-                    <>
-                      <div className="fixed inset-0 z-40" onClick={() => setShowBulkMenu(false)} />
-                      <div className="absolute right-0 mt-2 w-48 bg-white rounded-xl shadow-xl border border-slate-100 py-1.5 z-50 animate-in fade-in zoom-in-95 duration-150">
-                        <button
-                          type="button"
-                          onClick={() => { setShowBulkMenu(false); setShowSampleCsvModal(true); }}
-                          className="w-full px-4 py-2.5 text-left text-sm font-semibold text-slate-700 hover:bg-slate-50 flex items-center gap-2.5 transition-colors"
-                        >
-                          <Download size={16} className="text-slate-500" /> Sample CSV
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => { setShowBulkMenu(false); fileInputRef.current?.click(); }}
-                          className="w-full px-4 py-2.5 text-left text-sm font-semibold text-indigo-600 hover:bg-indigo-50 flex items-center gap-2.5 transition-colors"
-                        >
-                          <Upload size={16} className="text-indigo-600" /> Bulk Upload
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => { setShowBulkMenu(false); navigate('/dashboard/bulk-history', { state: { module: 'Marks' } }); }}
-                          className="w-full px-4 py-2.5 text-left text-sm font-semibold text-slate-700 hover:bg-slate-50 flex items-center gap-2.5 transition-colors"
-                        >
-                          <FileText size={16} className="text-slate-500" /> View History
-                        </button>
-                      </div>
-                    </>
-                  )}
-                </div>
-                <input type="file" accept=".xlsx, .xls, .csv" className="hidden" ref={fileInputRef} onChange={handleBulkUpload} />
-                <button onClick={() => openMarkModal()} className="bg-brand-600 text-white px-4 py-2 rounded-xl flex items-center gap-2 hover:bg-brand-700 transition-all shadow-lg shadow-brand-600/20 font-bold">
-                  <Plus size={20} /> Upload Result
-                </button>
-              </>
-            )}
-
-          </div>
+          {isAdmin && activeTab === "marks" && (
+            <input type="file" accept=".xlsx, .xls, .csv" className="hidden" ref={fileInputRef} onChange={handleBulkUpload} />
+          )}
         </div>
 
         {/* Tabs */}
@@ -2011,7 +1964,7 @@ const ExamManagement = () => {
           >
             <CheckSquare size={18} /> Results
           </button>
-          {isAdmin && (
+          {canViewExtraTabs && (
             <>
 
               <button
@@ -2049,6 +2002,13 @@ const ExamManagement = () => {
               search={searchQuery}
               setSearch={setSearchQuery}
               searchPlaceholder="Search exams by name or course..."
+              additionalHeaderContent={
+                isAdmin && (
+                  <button onClick={() => openModal()} className="bg-brand-600 text-white px-4 py-2.5 rounded-xl flex items-center gap-2 hover:bg-brand-700 transition-all shadow-lg shadow-brand-600/20 font-bold text-sm whitespace-nowrap">
+                    <Plus size={18} /> Add Exam
+                  </button>
+                )
+              }
             />
           ) : activeTab === "payments_list" ? (
             <div className="p-6">
@@ -2132,15 +2092,6 @@ const ExamManagement = () => {
                 </div>
               ) : !showGenerateView ? (
                 <div>
-                  <div className="flex justify-between items-center mb-6">
-                    <h3 className="text-lg font-bold text-slate-800">Generated Hall Tickets</h3>
-                    <button
-                      onClick={() => setShowGenerateView(true)}
-                      className="bg-brand-600 text-white px-4 py-2 rounded-xl flex items-center gap-2 hover:bg-brand-700 transition-all shadow-lg shadow-brand-600/20 font-bold"
-                    >
-                      <Plus size={20} /> Generate New
-                    </button>
-                  </div>
                   <CustomDataTable
                     columns={hallTicketColumns}
                     data={hallTickets}
@@ -2148,6 +2099,16 @@ const ExamManagement = () => {
                     search={searchQuery}
                     setSearch={setSearchQuery}
                     searchPlaceholder="Search generated hall tickets..."
+                    additionalHeaderContent={
+                      isAdmin && (
+                        <button
+                          onClick={() => setShowGenerateView(true)}
+                          className="bg-brand-600 text-white px-4 py-2.5 rounded-xl flex items-center gap-2 hover:bg-brand-700 transition-all shadow-lg shadow-brand-600/20 font-bold text-sm whitespace-nowrap"
+                        >
+                          <Plus size={18} /> Generate New
+                        </button>
+                      )
+                    }
                   />
                 </div>
               ) : (
@@ -2329,6 +2290,52 @@ const ExamManagement = () => {
                     search={searchQuery}
                     setSearch={setSearchQuery}
                     searchPlaceholder="Search results by batch or course name..."
+                    additionalHeaderContent={
+                      isAdmin && (
+                        <div className="flex items-center gap-2">
+                          <div className="relative">
+                            <button
+                              type="button"
+                              onClick={() => setShowBulkMenu(prev => !prev)}
+                              className="bg-indigo-600 text-white px-4 py-2.5 rounded-xl flex items-center gap-2 hover:bg-indigo-700 transition-all shadow-lg shadow-indigo-600/20 font-bold text-sm whitespace-nowrap"
+                            >
+                              <Upload size={16} /> Bulk Actions <ChevronDown size={15} className={`transition-transform duration-200 ${showBulkMenu ? 'rotate-180' : ''}`} />
+                            </button>
+                            {showBulkMenu && (
+                              <>
+                                <div className="fixed inset-0 z-40" onClick={() => setShowBulkMenu(false)} />
+                                <div className="absolute right-0 mt-2 w-48 bg-white rounded-xl shadow-xl border border-slate-100 py-1.5 z-50 animate-in fade-in zoom-in-95 duration-150">
+                                  <button
+                                    type="button"
+                                    onClick={() => { setShowBulkMenu(false); setShowSampleCsvModal(true); }}
+                                    className="w-full px-4 py-2.5 text-left text-sm font-semibold text-slate-700 hover:bg-slate-50 flex items-center gap-2.5 transition-colors"
+                                  >
+                                    <Download size={16} className="text-slate-500" /> Sample CSV
+                                  </button>
+                                  <button
+                                    type="button"
+                                    onClick={() => { setShowBulkMenu(false); fileInputRef.current?.click(); }}
+                                    className="w-full px-4 py-2.5 text-left text-sm font-semibold text-indigo-600 hover:bg-indigo-50 flex items-center gap-2.5 transition-colors"
+                                  >
+                                    <Upload size={16} className="text-indigo-600" /> Bulk Upload
+                                  </button>
+                                  <button
+                                    type="button"
+                                    onClick={() => { setShowBulkMenu(false); navigate('/dashboard/bulk-history', { state: { module: 'Marks' } }); }}
+                                    className="w-full px-4 py-2.5 text-left text-sm font-semibold text-slate-700 hover:bg-slate-50 flex items-center gap-2.5 transition-colors"
+                                  >
+                                    <FileText size={16} className="text-slate-500" /> View History
+                                  </button>
+                                </div>
+                              </>
+                            )}
+                          </div>
+                          <button onClick={() => openMarkModal()} className="bg-brand-600 text-white px-4 py-2.5 rounded-xl flex items-center gap-2 hover:bg-brand-700 transition-all shadow-lg shadow-brand-600/20 font-bold text-sm whitespace-nowrap">
+                            <Plus size={18} /> Upload Result
+                          </button>
+                        </div>
+                      )
+                    }
                   />
                 </div>
               )}
@@ -2337,8 +2344,8 @@ const ExamManagement = () => {
         </div>
 
         {/* Exam Modal */}
-        {showModal && isAdmin && (
-          <div className="fixed inset-0 z-50 overflow-y-auto bg-slate-900/40 backdrop-blur-sm flex items-center justify-center p-4">
+        {showModal && isAdmin && ReactDOM.createPortal(
+          <div className="fixed inset-0 z-[9999] overflow-y-auto bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
             <div className="bg-white rounded-3xl max-w-4xl w-full p-6 shadow-2xl animate-in zoom-in-95 duration-200 max-h-[90vh] overflow-y-auto">
               <div className="flex items-center justify-between mb-6 pb-4 border-b border-slate-100">
                 <div className="flex items-center gap-3">
@@ -2541,7 +2548,8 @@ const ExamManagement = () => {
                 </div>
               </form>
             </div>
-          </div>
+          </div>,
+          document.body
         )}
 
         {/* View Exam Schedule Modal */}

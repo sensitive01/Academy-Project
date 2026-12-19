@@ -1,6 +1,12 @@
 const mongoose = require('mongoose');
 
 const departmentSchema = mongoose.Schema({
+    departmentId: {
+        type: String,
+        unique: true,
+        sparse: true,
+        trim: true
+    },
     name: {
         type: String,
         required: true,

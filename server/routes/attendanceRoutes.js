@@ -530,4 +530,63 @@ router.post("/bulk", protect, async (req, res) => {
   }
 });
 
+// ============================
+// PUT - Update Attendance
+// ============================
+router.put("/:id", protect, async (req, res) => {
+  try {
+    if (!["admin", "sub-admin", "hr", "center", "center-hr"].includes(req.user.role?.toLowerCase())) {
+      return res.status(403).json({ message: "Not authorized to update attendance" });
+    }
+
+    const attendance = await Attendance.findById(req.params.id);
+    if (!attendance) {
+      return res.status(404).json({ message: "Attendance record not found" });
+    }
+
+    const { date, loginTime, logoutTime } = req.body;
+    if (date) {
+      const d = new Date(date);
+      d.setHours(0, 0, 0, 0);
+      attendance.date = d;
+    }
+    if (loginTime !== undefined) attendance.loginTime = loginTime;
+    if (logoutTime !== undefined) attendance.logoutTime = logoutTime;
+
+    if (attendance.loginTime && attendance.logoutTime) {
+      const login = new Date(`1970-01-01T${attendance.loginTime}`);
+      const logout = new Date(`1970-01-01T${attendance.logoutTime}`);
+      const diffMs = logout - login;
+      attendance.workingHours = !isNaN(diffMs) && diffMs > 0 ? (diffMs / (1000 * 60 * 60)).toFixed(2) : undefined;
+    } else {
+      attendance.workingHours = undefined;
+    }
+
+    await attendance.save();
+    res.json(attendance);
+  } catch (err) {
+    res.status(500).json({ message: err.message });
+  }
+});
+
+// ============================
+// DELETE - Delete Attendance
+// ============================
+router.delete("/:id", protect, async (req, res) => {
+  try {
+    if (!["admin", "sub-admin", "hr", "center", "center-hr"].includes(req.user.role?.toLowerCase())) {
+      return res.status(403).json({ message: "Not authorized to delete attendance" });
+    }
+
+    const attendance = await Attendance.findByIdAndDelete(req.params.id);
+    if (!attendance) {
+      return res.status(404).json({ message: "Attendance record not found" });
+    }
+
+    res.json({ message: "Attendance deleted successfully" });
+  } catch (err) {
+    res.status(500).json({ message: err.message });
+  }
+});
+
 module.exports = router;

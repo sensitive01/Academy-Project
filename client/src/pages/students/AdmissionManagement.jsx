@@ -17,8 +17,10 @@ import StudentFilterBar from "../../components/common/StudentFilterBar";
 import DocumentUploadModal from "../../components/modals/DocumentUploadModal";
 import CenterStudentApprovalModal from "../../components/modals/CenterStudentApprovalModal";
 import StudentProfilePage from "./StudentProfilePage";
+import { useAuth } from "../../context/AuthContext";
 
 const AdmissionManagement = () => {
+  const { user } = useAuth();
   const [activeTab, setActiveTab] = useState("scholarship_form");
   const [selectedStudent, setSelectedStudent] = useState(null);
   const [studentMode, setStudentMode] = useState("view");
@@ -117,7 +119,14 @@ const AdmissionManagement = () => {
   const fetchCenters = async () => {
     try {
       const { data } = await api.get("/centers");
-      setCenters(data || []);
+      const allCenters = data || [];
+      const userRole = user?.role?.toLowerCase();
+      const userCenterId = user?.center?._id || user?.center;
+      if (["center", "center-hr", "center-finance"].includes(userRole) && userCenterId) {
+        setCenters(allCenters.filter(c => c._id === userCenterId));
+      } else {
+        setCenters(allCenters);
+      }
     } catch { /* Fail silently */ }
   };
 

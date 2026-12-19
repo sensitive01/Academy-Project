@@ -258,11 +258,25 @@ router.get("/child/:studentId/overview", protect, async (req, res) => {
 // =======================================================
 router.get("/parents", protect, async (req, res) => {
   try {
-    if (req.user.role !== "admin") {
+    if (!["admin", "sub-admin", "hr", "finance", "center", "center-hr", "center-finance"].includes(req.user.role?.toLowerCase())) {
       return res.status(403).json({ message: "Access denied" });
     }
 
-    const parents = await User.find({ role: "parent" }).select("-password");
+    const isCenterScoped = ["center", "center-hr", "center-finance"].includes(req.user.role?.toLowerCase()) && req.user.center;
+    let parentQuery = { role: "parent" };
+
+    if (isCenterScoped) {
+      const centerParentIds = await Student.find({
+        center: req.user.center,
+        parent: { $ne: null }
+      }).distinct("parent");
+      parentQuery.$or = [
+        { _id: { $in: centerParentIds } },
+        { center: req.user.center }
+      ];
+    }
+
+    const parents = await User.find(parentQuery).select("-password");
 
     res.json(parents);
 
@@ -278,7 +292,7 @@ router.get("/parents", protect, async (req, res) => {
 // =======================================================
 router.delete("/parent/:parentId", protect, async (req, res) => {
   try {
-    if (req.user.role !== "admin") {
+    if (!["admin", "sub-admin", "hr", "center", "center-hr"].includes(req.user.role)) {
       return res.status(403).json({ message: "Access denied" });
     }
 
@@ -482,7 +496,7 @@ router.get("/parent/:parentId", async (req, res) => {
 // =======================================================
 router.post("/parent/:parentId/assign-students", protect, async (req, res) => {
   try {
-    if (req.user.role !== "admin") {
+    if (!["admin", "sub-admin", "hr", "center", "center-hr"].includes(req.user.role)) {
       return res.status(403).json({ message: "Access denied" });
     }
 

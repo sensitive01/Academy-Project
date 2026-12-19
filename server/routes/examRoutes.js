@@ -8,7 +8,7 @@ const { createInAppNotification } = require('../utils/notificationUtils');
 
 
 const isAdmin = (req, res, next) => {
-  if (req.user && req.user.role === 'admin') {
+  if (req.user && ['admin', 'sub-admin', 'center'].includes(req.user.role?.toLowerCase())) {
     next();
   } else {
     res.status(403).json({ message: 'Access denied: Admins only' });
@@ -18,7 +18,11 @@ const isAdmin = (req, res, next) => {
 // GET all exams
 router.get('/', protect, async (req, res) => {
   try {
-    const exams = await Exam.find()
+    const query = {};
+    if (['center', 'center-hr', 'center-finance'].includes(req.user.role?.toLowerCase()) && req.user.center) {
+      query.centers = req.user.center;
+    }
+    const exams = await Exam.find(query)
       .populate('course', 'title')
       .populate('centers', 'name location')
       .populate('batch', 'name')

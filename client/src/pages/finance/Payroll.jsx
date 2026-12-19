@@ -140,7 +140,7 @@ const Payroll = ({ hideHeader = false, internOnly = false, paidOnly = false }) =
   FETCH EMPLOYEES
   ================================ */
   useEffect(() => {
-    if (user.role === "admin" || user.role === "Hr") {
+    if (["admin", "hr", "finance", "center", "center-hr", "center-finance"].includes(user.role?.toLowerCase())) {
       if (internOnly) {
         api.get("/students")
           .then(res => {
@@ -221,7 +221,7 @@ const Payroll = ({ hideHeader = false, internOnly = false, paidOnly = false }) =
   OPEN ADJUSTMENT FORM
   ================================ */
   const openPayrollForm = () => {
-    if (user.role === "admin") setSelectedEmployee(null);
+    if (["admin", "sub-admin", "hr", "finance", "center", "center-hr"].includes(user.role?.toLowerCase())) setSelectedEmployee(null);
     setSalaryData(prev => ({
       ...prev,
       adjustmentMonth: selectedMonth

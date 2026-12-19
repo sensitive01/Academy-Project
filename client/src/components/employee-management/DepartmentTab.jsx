@@ -54,6 +54,7 @@ const DepartmentTab = () => {
 
   // Form State
   const [formData, setFormData] = useState({
+    departmentId: "",
     name: "",
     location: "",
     description: "",
@@ -226,6 +227,7 @@ const DepartmentTab = () => {
     setBatchStep(1);
     if (item) {
       setFormData({
+        departmentId: item.departmentId || "",
         name: item.name || "",
         location: item.location || "",
         description: item.description || "",
@@ -249,6 +251,7 @@ const DepartmentTab = () => {
       setCurrentId(item._id);
     } else {
       setFormData({
+        departmentId: "",
         name: "",
         location: "",
         description: "",
@@ -356,6 +359,17 @@ const DepartmentTab = () => {
 
   const columns = [
     { name: "S.No", selector: (r, i) => i + 1, width: "70px", center: true },
+    {
+      name: "Department ID",
+      selector: r => r.departmentId || "",
+      sortable: true,
+      width: "160px",
+      cell: r => (
+        <span className="font-mono text-xs font-semibold text-brand-600 bg-brand-50 px-2.5 py-1 rounded">
+          {r.departmentId || "N/A"}
+        </span>
+      )
+    },
 
     {
       name: `${config[activeTab].singular} Name`,
@@ -565,22 +579,39 @@ const DepartmentTab = () => {
             </div>
             <form onSubmit={handleSubmit} className="space-y-4">
               {activeTab !== "examFees" && (
-                <div>
-                  <label className="block text-sm font-semibold text-gray-700 mb-1">
-                    {config[activeTab].singular} Name
-                  </label>
-                  <input
-                    type="text"
-                    required
-                    autoFocus
-                    className="w-full rounded-xl border-gray-200 shadow-sm focus:border-brand-500 focus:ring-brand-500 border p-3"
-                    placeholder={`Enter ${config[activeTab].singular.toLowerCase()} name...`}
-                    value={formData.name}
-                    onChange={(e) =>
-                      setFormData({ ...formData, name: e.target.value })
-                    }
-                  />
-                </div>
+                <>
+                  <div>
+                    <label className="block text-sm font-semibold text-gray-700 mb-1">
+                      Department ID
+                    </label>
+                    <input
+                      type="text"
+                      required
+                      autoFocus
+                      className="w-full rounded-xl border-gray-200 shadow-sm focus:border-brand-500 focus:ring-brand-500 border p-3"
+                      placeholder="Enter unique department ID (e.g. DEPT-01)..."
+                      value={formData.departmentId}
+                      onChange={(e) =>
+                        setFormData({ ...formData, departmentId: e.target.value })
+                      }
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-sm font-semibold text-gray-700 mb-1">
+                      {config[activeTab].singular} Name
+                    </label>
+                    <input
+                      type="text"
+                      required
+                      className="w-full rounded-xl border-gray-200 shadow-sm focus:border-brand-500 focus:ring-brand-500 border p-3"
+                      placeholder={`Enter ${config[activeTab].singular.toLowerCase()} name...`}
+                      value={formData.name}
+                      onChange={(e) =>
+                        setFormData({ ...formData, name: e.target.value })
+                      }
+                    />
+                  </div>
+                </>
               )}
 
               {activeTab === "examFees" && (

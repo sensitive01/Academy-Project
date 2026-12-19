@@ -17,8 +17,10 @@ import { jsPDF } from "jspdf";
 import autoTable from "jspdf-autotable";
 import { saveAs } from "file-saver";
 import { useImagePreview } from "../../context/ImagePreviewContext";
+import { useAuth } from "../../context/AuthContext";
 
 const StudentFeesList = ({ feeType, paidOnly, excludePaid, batchObj, examFilter }) => {
+  const { user } = useAuth();
   const [fees, setFees] = useState([]);
   const [students, setStudents] = useState([]);
   const [centers, setCenters] = useState([]);
@@ -375,7 +377,14 @@ const StudentFeesList = ({ feeType, paidOnly, excludePaid, batchObj, examFilter 
       ]);
       const allStudents = studentsRes.data.students || studentsRes.data || [];
       setStudents(allStudents.filter(s => !!s.center));
-      setCenters(centersRes.data || []);
+      const allCenters = centersRes.data || [];
+      const userRole = user?.role?.toLowerCase();
+      const userCenterId = user?.center?._id || user?.center;
+      setCenters(
+        ["center", "center-hr", "center-finance"].includes(userRole) && userCenterId
+          ? allCenters.filter(c => c._id === userCenterId)
+          : allCenters
+      );
       setCourses(coursesRes.data || []);
       setBatches(batchesRes.data || []);
     } catch (err) {
@@ -2013,19 +2022,7 @@ const StudentFeesList = ({ feeType, paidOnly, excludePaid, batchObj, examFilter 
     <div className={`bg-white rounded-3xl shadow-sm border border-slate-100 ${examFilter ? 'p-0 border-0 shadow-none' : 'p-4 sm:p-6'} overflow-hidden`}>
       {!examFilter && (
         <div className="flex flex-col xl:flex-row justify-between items-start xl:items-center mb-4 gap-4">
-          <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4 w-full xl:w-auto">
-            <h2 className="text-xl font-bold text-slate-800 shrink-0">{feeType === 'All' ? 'All' : feeType} Fees</h2>
-            <div className="relative w-full sm:w-64 group shrink-0">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-brand-500 transition-colors" size={16} />
-              <input
-                type="text"
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-                placeholder={`Search ${feeType} fees...`}
-                className="w-full pl-9 pr-3 py-2 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500 transition-all text-sm font-semibold text-slate-700"
-              />
-            </div>
-          </div>
+          <h2 className="text-xl font-bold text-slate-800 shrink-0">{feeType === 'All' ? 'All' : feeType} Fees</h2>
           <div className="flex flex-wrap items-center gap-3 w-full xl:w-auto justify-end">
 
             <div className="flex items-center gap-1 bg-slate-50 border border-slate-200 rounded-xl px-2 shrink-0">
@@ -2054,6 +2051,65 @@ const StudentFeesList = ({ feeType, paidOnly, excludePaid, batchObj, examFilter 
             >
               <Download size={16} /> Export
             </button>
+
+            {!paidOnly && feeType !== 'Both' && (
+              <div className="flex items-center gap-2 shrink-0">
+                <div className="relative">
+                  <button
+                    onClick={() => setShowBulkDropdown(!showBulkDropdown)}
+                    className="bg-brand-50 hover:bg-brand-100 border border-brand-200 text-brand-700 px-4 py-2 rounded-xl text-sm font-bold flex items-center gap-2 transition-all shadow-sm"
+                  >
+                    <Upload size={16} /> Bulk Upload
+                  </button>
+                  {showBulkDropdown && (
+                    <div className="absolute right-0 top-full mt-2 w-48 bg-white border border-slate-200 rounded-xl shadow-lg z-[9999] overflow-hidden animate-in slide-in-from-top-2">
+                      <button
+                        onClick={() => {
+                          setShowBulkDropdown(false);
+                          handleDownloadSample();
+                        }}
+                        className="w-full text-left px-4 py-3 text-sm font-semibold text-slate-700 hover:bg-slate-50 border-b border-slate-100 flex items-center gap-2 cursor-pointer"
+                      >
+                        <Download size={16} /> Template Download
+                      </button>
+                      <button
+                        onClick={() => {
+                          setShowBulkDropdown(false);
+                          fileInputRef.current?.click();
+                        }}
+                        className="w-full text-left px-4 py-3 text-sm font-semibold text-brand-600 hover:bg-brand-50 border-b border-slate-100 flex items-center gap-2 cursor-pointer"
+                      >
+                        <Upload size={16} /> Bulk Upload
+                      </button>
+                      <button
+                        onClick={() => {
+                          setShowBulkDropdown(false);
+                          setShowHistoryModal(true);
+                        }}
+                        className="w-full text-left px-4 py-3 text-sm font-semibold text-slate-700 hover:bg-slate-50 flex items-center gap-2 cursor-pointer"
+                      >
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+                        History
+                      </button>
+                    </div>
+                  )}
+                  <input
+                    type="file"
+                    ref={fileInputRef}
+                    onChange={handleBulkFileChange}
+                    accept=".xlsx, .xls"
+                    className="hidden"
+                  />
+                </div>
+                <button
+                  onClick={() => setShowModal(true)}
+                  className="bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded-xl text-sm font-bold flex items-center gap-2 transition-all shadow-md shadow-red-200"
+                >
+                  <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+                  Add Fee
+                </button>
+              </div>
+            )}
 
           </div>
         </div>
@@ -2112,7 +2168,20 @@ const StudentFeesList = ({ feeType, paidOnly, excludePaid, batchObj, examFilter 
               </div>
             )}
 
-            <div className={`flex items-center gap-2 flex-wrap sm:flex-wrap w-full`}>
+            <div className="flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-6 w-full">
+              {!examFilter && (
+                <div className="relative w-full lg:w-64 group shrink-0">
+                  <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-brand-500 transition-colors" size={16} />
+                  <input
+                    type="text"
+                    value={search}
+                    onChange={(e) => setSearch(e.target.value)}
+                    placeholder={`Search ${feeType} fees...`}
+                    className="w-full pl-9 pr-3 py-2 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500 transition-all text-sm font-semibold text-slate-700 h-[40px]"
+                  />
+                </div>
+              )}
+              <div className="flex items-center gap-2 flex-wrap justify-start lg:justify-end flex-1">
               <select
                 value={selectedCenter}
                 onChange={(e) => setSelectedCenter(e.target.value)}
@@ -2212,65 +2281,7 @@ const StudentFeesList = ({ feeType, paidOnly, excludePaid, batchObj, examFilter 
                   <Download size={16} /> Export
                 </button>
               )}
-
-              {!paidOnly && feeType !== 'Both' && (
-                <div className="flex gap-2 ml-auto">
-                  <div className="relative">
-                    <button
-                      onClick={() => setShowBulkDropdown(!showBulkDropdown)}
-                      className="bg-brand-50 hover:bg-brand-100 border border-brand-200 text-brand-700 px-4 py-2 rounded-xl text-sm font-bold flex items-center gap-2 transition-all shadow-sm h-[40px]"
-                    >
-                      <Upload size={16} /> Bulk Upload
-                    </button>
-                    {showBulkDropdown && (
-                      <div className="absolute right-0 top-full mt-2 w-48 bg-white border border-slate-200 rounded-xl shadow-lg z-[9999] overflow-hidden animate-in slide-in-from-top-2">
-                        <button
-                          onClick={() => {
-                            setShowBulkDropdown(false);
-                            handleDownloadSample();
-                          }}
-                          className="w-full text-left px-4 py-3 text-sm font-semibold text-slate-700 hover:bg-slate-50 border-b border-slate-100 flex items-center gap-2 cursor-pointer"
-                        >
-                          <Download size={16} /> Template Download
-                        </button>
-                        <button
-                          onClick={() => {
-                            setShowBulkDropdown(false);
-                            fileInputRef.current?.click();
-                          }}
-                          className="w-full text-left px-4 py-3 text-sm font-semibold text-brand-600 hover:bg-brand-50 border-b border-slate-100 flex items-center gap-2 cursor-pointer"
-                        >
-                          <Upload size={16} /> Bulk Upload
-                        </button>
-                        <button
-                          onClick={() => {
-                            setShowBulkDropdown(false);
-                            setShowHistoryModal(true);
-                          }}
-                          className="w-full text-left px-4 py-3 text-sm font-semibold text-slate-700 hover:bg-slate-50 flex items-center gap-2 cursor-pointer"
-                        >
-                          <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
-                          History
-                        </button>
-                      </div>
-                    )}
-                    <input
-                      type="file"
-                      ref={fileInputRef}
-                      onChange={handleBulkFileChange}
-                      accept=".xlsx, .xls"
-                      className="hidden"
-                    />
-                  </div>
-                  <button
-                    onClick={() => setShowModal(true)}
-                    className="bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded-xl text-sm font-bold flex items-center gap-2 transition-all shadow-md shadow-red-200 h-[40px]"
-                  >
-                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
-                    Add Fee
-                  </button>
-                </div>
-              )}
+              </div>
             </div>
           </div>
         }

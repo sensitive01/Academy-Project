@@ -131,7 +131,7 @@ router.get("/", protect, async (req, res) => {
 
 router.patch("/:id/status", protect, async (req, res) => {
   try {
-    if (!["admin", "center", "center-finance"].includes(req.user.role.toLowerCase())) {
+    if (!["admin", "sub-admin", "center", "center-finance"].includes(req.user.role.toLowerCase())) {
       return res.status(403).json({ message: "Admin/Center Finance only" });
     }
 
@@ -174,7 +174,7 @@ router.patch("/:id/reimburse", protect, async (req, res) => {
   try {
     const role = req.user.role.toLowerCase();
 
-    if (!["admin", "finance", "center", "center-finance"].includes(role)) {
+    if (!["admin", "sub-admin", "finance", "center", "center-finance"].includes(role)) {
       return res.status(403).json({ message: "Admin/Finance only" });
     }
 
@@ -250,7 +250,7 @@ router.patch("/:id/pay", protect, async (req, res) => {
   try {
     const role = req.user.role.toLowerCase();
 
-    if (!["admin", "finance", "center", "center-finance"].includes(role)) {
+    if (!["admin", "sub-admin", "finance", "center", "center-finance"].includes(role)) {
       return res.status(403).json({ message: "Admin/Finance only" });
     }
 
@@ -315,7 +315,7 @@ router.get("/reports/category", protect, async (req, res) => {
       "reimbursement.status": "paid",
     };
 
-    if (req.user.role.toLowerCase() !== "admin") {
+    if (!["admin", "sub-admin"].includes(req.user.role.toLowerCase())) {
       match.submittedBy = req.user._id;
     }
 
@@ -348,7 +348,7 @@ router.get("/reports/monthly", protect, async (req, res) => {
       "reimbursement.status": "paid",
     };
 
-    if (req.user.role.toLowerCase() !== "admin") {
+    if (!["admin", "sub-admin"].includes(req.user.role.toLowerCase())) {
       match.submittedBy = req.user._id;
     }
 
@@ -381,7 +381,7 @@ router.get("/reports/summary", protect, async (req, res) => {
       "reimbursement.status": "paid",
     };
 
-    if (req.user.role.toLowerCase() !== "admin") {
+    if (!["admin", "sub-admin"].includes(req.user.role.toLowerCase())) {
       match.submittedBy = req.user._id;
     }
 
